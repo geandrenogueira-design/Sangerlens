@@ -791,7 +791,7 @@ body.sg-travado{overflow:hidden}
   .rxeye+.rxeye{border-left:0;border-top:1px solid var(--linha)}
 }
 /* deitado, a receita cabe em duas faixas sem espremer o grau */
-@media (orientation:landscape) and (max-width:1320px) and (pointer:coarse){
+@media (orientation:landscape) and (max-width:1100px) and (pointer:coarse){
   #rxbar{grid-template-columns:1fr}
   .rxeye+.rxeye{border-left:0;border-top:1px solid var(--linha)}
   main{grid-template-columns:minmax(0,1fr) clamp(340px,34vw,440px)}
@@ -975,49 +975,101 @@ dialog::backdrop{-webkit-backdrop-filter:blur(2px)}
 .an-dlg{width:min(96vw,1240px);height:min(92vh,900px)}
 
 /* ===========================================================
-   BARRA LATERAL · navegação única do aplicativo
+   BARRA DE FERRAMENTAS · embaixo, ícones com rótulo
    =========================================================== */
-#sg-barra{position:fixed;left:0;top:0;bottom:0;width:72px;z-index:40;
-  background:#061322;color:#dbe7f2;display:flex;flex-direction:column;gap:2px;
-  padding:10px 0 14px;overflow-y:auto;overscroll-behavior:contain;
-  border-right:1px solid #0e2740;-webkit-overflow-scrolling:touch}
-#sg-barra::-webkit-scrollbar{width:0}
-.sgb-grupo{font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:#5c7a96;padding:9px 6px 3px;text-align:center}
+#sg-barra{position:fixed;left:0;right:0;bottom:0;height:74px;z-index:70;
+  background:#061322;color:#dbe7f2;display:flex;align-items:stretch;
+  border-top:1px solid #0e2740;padding:0 8px}
+#sg-barra .sgb-rolo{display:flex;align-items:stretch;gap:0;overflow-x:auto;flex:1;
+  overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#sg-barra .sgb-rolo::-webkit-scrollbar{height:0}
+.sgb-grupo{width:1px;align-self:center;height:38px;background:#12304e;margin:0 7px;flex:0 0 1px;
+  font-size:0;line-height:0;overflow:hidden}
 .sgb-item{appearance:none;border:0;background:none;color:inherit;cursor:pointer;
-  display:grid;justify-items:center;gap:3px;padding:7px 2px;min-height:52px;width:100%;
+  display:grid;justify-items:center;align-content:center;gap:3px;padding:6px 7px;
+  min-width:60px;min-height:70px;flex:0 0 auto;
   transition:background 180ms cubic-bezier(.22,.72,.24,1),color 180ms cubic-bezier(.22,.72,.24,1)}
-.sgb-item svg{width:24px;height:24px;fill:currentColor}
-.sgb-item span{font-size:9px;line-height:1.15;letter-spacing:.01em;text-align:center}
+.sgb-item svg{width:23px;height:23px;fill:currentColor}
+.sgb-item span{font-size:9.5px;line-height:1.15;text-align:center;white-space:nowrap}
 .sgb-item:active{background:#0e2740}
-.sgb-item.on{background:#0e2740;color:#fff;box-shadow:inset 3px 0 var(--azul,#1668ba)}
+.sgb-item.on{background:#0e2740;color:#fff;box-shadow:inset 0 3px var(--azul,#1668ba)}
 @media (hover:hover){.sgb-item:hover{background:#0b1f35}}
 
-/* o conteúdo começa depois da barra */
-body.sg-com-barra #app,body.sg-com-barra #home,body.sg-com-barra #med,body.sg-com-barra #cam{
-  margin-left:72px}
-body.sg-com-barra #sg28-portfolio.sg32-port{left:72px;width:calc(100vw - 72px)}
-body.sg-com-barra #app{width:calc(100vw - 72px)}
+/* mostrar ou esconder o valor diante do cliente */
+.sgb-valor{display:flex;align-items:center;gap:10px;padding:0 12px 0 16px;flex:0 0 auto;
+  border-left:1px solid #12304e;margin-left:8px}
+.sgb-chave{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer;
+  font-size:12px;font-weight:600;color:#cfe0f0;white-space:nowrap}
+.sgb-chave input{position:absolute;opacity:0;width:1px;height:1px}
+.sgb-pino{width:42px;height:24px;border-radius:999px;background:#1d3a5a;
+  position:relative;transition:background 180ms cubic-bezier(.22,.72,.24,1);flex:0 0 42px}
+.sgb-pino::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;
+  background:#8fa6bd;transition:transform 180ms cubic-bezier(.22,.72,.24,1),background 180ms}
+.sgb-chave input:checked+.sgb-pino{background:var(--azul,#1668ba)}
+.sgb-chave input:checked+.sgb-pino::after{transform:translateX(18px);background:#fff}
+.sgb-chave input:focus-visible+.sgb-pino{outline:2px solid #7fb6ff;outline-offset:2px}
 
-/* a tela inicial passa a ter uma ação só: os atalhos vivem na barra */
-body.sg-com-barra .homegrid{display:none}
+/* o conteúdo termina antes da barra */
+body.sg-com-barra #app{height:calc(100dvh - 74px)!important}
+body.sg-com-barra #home,body.sg-com-barra #med,body.sg-com-barra #cam{inset:0 0 74px 0!important}
+body.sg-com-barra #sg28-portfolio.sg32-port{height:calc(100dvh - 74px)}
+body.sg-com-barra .an-dlg{margin-bottom:74px}
+
+/* preço escondido: some de toda parte, não só da ficha */
+body.sg-sem-valor .tot b,body.sg-sem-valor .price,body.sg-sem-valor .plan .price{
+  color:transparent;text-shadow:0 0 9px #6f87a0}
 
 @media (pointer:coarse){
-  #sg-barra{width:76px}
-  body.sg-com-barra #app,body.sg-com-barra #home,body.sg-com-barra #med,body.sg-com-barra #cam{margin-left:76px}
-  body.sg-com-barra #sg28-portfolio.sg32-port{left:76px;width:calc(100vw - 76px)}
-  body.sg-com-barra #app{width:calc(100vw - 76px)}
-  .sgb-item{min-height:56px}
+  #sg-barra{height:80px}
+  .sgb-item{min-height:76px;min-width:64px}
+  body.sg-com-barra #app{height:calc(100dvh - 80px)!important}
+  body.sg-com-barra #home,body.sg-com-barra #med,body.sg-com-barra #cam{inset:0 0 80px 0!important}
+  body.sg-com-barra #sg28-portfolio.sg32-port{height:calc(100dvh - 80px)}
+  body.sg-com-barra .an-dlg{margin-bottom:80px}
 }
-/* tela baixa: a barra inteira cabe sem rolagem */
-@media (max-height:900px){
-  .sgb-item{min-height:46px;padding:5px 2px;gap:2px}
-  .sgb-item svg{width:22px;height:22px}
-  .sgb-grupo{padding:7px 6px 2px}
+@media (max-width:820px){
+  .sgb-item span{display:none}
+  .sgb-item{min-width:50px}
+  .sgb-chave span{display:none}
 }
-/* tela muito baixa: os grupos viram um fio, para a barra caber inteira */
-@media (max-height:800px){
-  .sgb-grupo{font-size:0;line-height:0;padding:0;height:1px;background:#12304e;margin:7px 14px;overflow:hidden}
+
+/* ===========================================================
+   ATENDIMENTO EM TRÊS FAIXAS
+   imagem em cima · ficha e escolha no meio · barra de ícones embaixo
+   =========================================================== */
+body.sg-com-barra #app main{
+  grid-template-columns:minmax(0,1fr) minmax(300px,clamp(320px,33vw,430px))!important;
+  grid-template-rows:minmax(230px,58%) minmax(0,1fr)!important;
+  grid-template-areas:"palco palco" "ficha painel"!important}
+body.sg-com-barra #app #stage{grid-area:palco;min-height:0}
+body.sg-com-barra #app #panel{grid-area:painel;min-height:0}
+#sg-ficha{grid-area:ficha;min-width:0;min-height:0;overflow:auto;
+  background:#0b1b2e;color:#e8f0f8;border-top:1px solid #16314d;border-right:1px solid #16314d;
+  display:flex;flex-direction:column}
+.fi-topo{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  padding:12px 16px;background:#16294a;border-bottom:1px solid #223c5c}
+.fi-nome{font-size:14px;font-weight:700;line-height:1.2;min-width:0}
+.fi-preco{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fi-preco.fi-mudo{letter-spacing:.14em;color:#6f87a0;font-weight:600}
+.fi-grade{display:grid}
+.fi-l{display:grid;grid-template-columns:38% minmax(0,1fr);gap:10px;align-items:baseline;
+  padding:9px 16px;border-bottom:1px solid #13263d}
+.fi-l span{font-size:11.5px;color:#8fa6bd}
+.fi-l b{font-size:13px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.fi-aviso{margin:0;padding:10px 16px;font-size:12px;line-height:1.4;color:#ffd08a}
+
+/* em pé o painel vai para baixo da ficha */
+@media (orientation:portrait) and (max-width:1100px){
+  body.sg-com-barra #app main{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:minmax(200px,38dvh) auto minmax(0,1fr)!important;
+    grid-template-areas:"palco" "ficha" "painel"!important}
+  #sg-ficha{border-right:0;overflow:visible}
+  .fi-grade{grid-template-columns:1fr 1fr}
+  .fi-l{border-right:1px solid #13263d}
 }
+/* o preço aparece uma vez: a ficha é a casa dele */
+body.sg-com-barra #app header .tot{display:none}
 </style>
 </head>
 <body>
@@ -5015,6 +5067,7 @@ const state={
   mat:{ OD:'1.61', OE:'1.61' },
   tab:{ linha:'one', plano:'precisao' },
 };
+window.SGestado=()=>state; window.SGorcar=()=>{try{return budget()}catch(e){return null}};
 const rxVazia=()=>eyes.every(e=>!state.rx[e].sph&&!state.rx[e].cyl&&!state.rx[e].add);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const brl2=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -7783,16 +7836,24 @@ function montar(){
   if(!document.querySelector('.homegrid')) return false;
   const nav=document.createElement('nav');
   nav.id='sg-barra'; nav.setAttribute('aria-label','Ferramentas do aplicativo');
-  nav.innerHTML=ITENS.map(it=>it.g
-    ? `<span class="sgb-grupo">${it.g}</span>`
+  nav.innerHTML='<div class="sgb-rolo">'+ITENS.map(it=>it.g
+    ? `<span class="sgb-grupo" aria-hidden="true">${it.g}</span>`
     : `<button type="button" class="sgb-item" data-ac="${it.ac}" title="${it.r}" aria-label="${it.r}">
-         ${svg(it.i)}<span>${it.r}</span></button>`).join('');
+         ${svg(it.i)}<span>${it.r}</span></button>`).join('')
+    +'</div><div class="sgb-valor"><label class="sgb-chave">'
+    +'<input type="checkbox" id="sgb-mostrar" checked><span class="sgb-pino"></span>'
+    +'<span>Mostrar valor</span></label></div>';
   document.body.prepend(nav);
   nav.addEventListener('click',ev=>{
     const b=ev.target.closest('.sgb-item'); if(!b) return;
     ev.stopPropagation();
     nav.querySelectorAll('.sgb-item').forEach(x=>x.classList.toggle('on',x===b));
     agir(b.dataset.ac);
+  });
+  const chave=nav.querySelector('#sgb-mostrar');
+  chave.addEventListener('change',()=>{
+    document.body.classList.toggle('sg-sem-valor',!chave.checked);
+    if(window.SGficha) window.SGficha();
   });
   document.body.classList.add('sg-com-barra');
   return true;
@@ -7802,6 +7863,82 @@ if(!montar()){
   obs.observe(document.body,{childList:true,subtree:true});
   setTimeout(montar,1200); setTimeout(()=>obs.disconnect(),9000);
 }
+})();
+
+/* =====================================================================
+   FICHA DO ATENDIMENTO · a configuração escolhida, sempre à vista,
+   na faixa abaixo da imagem. Lê o estado do próprio aplicativo.
+   ===================================================================== */
+(()=>{
+'use strict';
+const num=v=>v==null||!isFinite(v)?null:v;
+const brl=v=>num(v)==null?'—':v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=t=>String(t==null?'':t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+const NOMES={pro:'Progressiva',vs:'Visão simples',oc:'Ocupacional',bi:'Bifocal',
+  sol:'Solar',act:'Esportiva',jun:'Infantil'};
+const PLANOS={silver:'SILVER Essential',aqua:'AQUA Balance',green:'GREEN Flow',
+  blue:'BLUE Infinity',gold:'GOLD Signature',
+  orange:'SILVER Essential',yellow:'GREEN Flow',red:'BLUE Infinity',black:'GOLD Signature'};
+const AR={sem:'Sem antirreflexo',com:'Clean',premium:'Premium',clean:'Clean'};
+
+function ler(){
+  const s=window.SGestado&&window.SGestado(); if(!s) return null;
+  const o=(window.SGorcar&&window.SGorcar())||null;
+  const mat=s.mat&&(s.mat.OD||s.mat.OE);
+  return {
+    linha:NOMES[s.linha]||(s.linha?String(s.linha):null),
+    plano:PLANOS[s.plano]||(s.plano?String(s.plano):null),
+    material:mat?('Resina '+mat):null,
+    foto:s.foto?'Fotossensível':'Incolor',
+    trat:AR[s.ar]||(s.ar?String(s.ar):null),
+    azul:s.blue?'Com filtro azul':null,
+    total:o&&o.ok?o.total:null,
+    aviso:o&&!o.ok?(o.msg||'Combinação indisponível'):null,
+    desc:o&&o.ok?o.base:null
+  };
+}
+
+function linha(r,v){ return `<div class="fi-l"><span>${esc(r)}</span><b>${esc(v||'—')}</b></div>`; }
+
+function pintar(){
+  const main=document.querySelector('#app main'); if(!main) return false;
+  let fi=document.getElementById('sg-ficha');
+  if(!fi){
+    fi=document.createElement('section'); fi.id='sg-ficha';
+    fi.setAttribute('aria-label','Configuração escolhida');
+    main.insertBefore(fi,main.firstChild);
+  }
+  const d=ler(); if(!d){ fi.innerHTML=''; return true; }
+  const oculto=document.body.classList.contains('sg-sem-valor');
+  fi.innerHTML=`<header class="fi-topo">
+      <b class="fi-nome">${esc([d.plano,d.linha].filter(Boolean).join(' · ')||'Sem linha escolhida')}</b>
+      <span class="fi-preco${oculto?' fi-mudo':''}">${oculto?'• • •':(d.total!=null?'R$ '+brl(d.total):(d.aviso?'Indisponível':'A definir'))}</span>
+    </header>
+    <div class="fi-grade">
+      ${linha('Superfície',d.plano)}
+      ${linha('Material',d.material)}
+      ${linha('Fotossensível',d.foto)}
+      ${linha('Tratamento',d.trat)}
+      ${d.azul?linha('Filtro',d.azul):''}
+    </div>
+    ${d.aviso?`<p class="fi-aviso">${esc(d.aviso)}</p>`:''}`;
+  return true;
+}
+
+/* redesenha depois de qualquer escolha, uma vez por quadro */
+let pedido=false;
+function agendar(){ if(pedido) return; pedido=true;
+  requestAnimationFrame(()=>{ pedido=false; try{ pintar(); }catch(e){} }); }
+['click','change','input'].forEach(ev=>document.addEventListener(ev,agendar,true));
+
+function iniciar(){ if(!pintar()) return false; return true; }
+if(!iniciar()){
+  const obs=new MutationObserver(()=>{ if(iniciar()) obs.disconnect(); });
+  obs.observe(document.body,{childList:true,subtree:true});
+  setTimeout(iniciar,1200); setTimeout(()=>obs.disconnect(),9000);
+}
+window.SGficha=pintar;
 })();
 </script>
 </body>
