@@ -1073,6 +1073,81 @@ body.sg-com-barra #app #panel{grid-area:painel;min-height:0}
 }
 /* o preço aparece uma vez: a ficha é a casa dele */
 body.sg-com-barra #app header .tot{display:none}
+/* a chave do preço, agora dentro do Resumo */
+.sg-precochave{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;
+  font-size:13.5px;font-weight:600;color:#2b3f55;background:#eef4f9;border:1px solid #d7e2ec;
+  border-radius:9px;padding:0 14px;margin:0 0 12px}
+.sg-precochave input{position:absolute;opacity:0;width:1px;height:1px}
+.sg-precochave .sgb-pino{width:42px;height:24px;border-radius:999px;background:#c3d2de;
+  position:relative;transition:background 180ms cubic-bezier(.22,.72,.24,1);flex:0 0 42px}
+.sg-precochave .sgb-pino::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;
+  border-radius:50%;background:#fff;transition:transform 180ms cubic-bezier(.22,.72,.24,1)}
+.sg-precochave input:checked+.sgb-pino{background:var(--azul,#1668ba)}
+.sg-precochave input:checked+.sgb-pino::after{transform:translateX(18px)}
+
+/* ===========================================================
+   TELA INICIAL · uma ação, os atendimentos de hoje, três atalhos
+   =========================================================== */
+.ini-legado{display:none!important}
+#ini{position:absolute;inset:0;display:grid;align-content:start;gap:clamp(14px,2.2vh,26px);
+  padding:clamp(16px,2.4vw,34px) clamp(18px,3vw,48px);overflow:auto;
+  background:var(--papel,#f0f5f8);color:var(--noite,#061322)}
+.ini-topo{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.ini-marca svg,.ini-marca img{height:34px;width:auto}
+.ini-marca p{margin:0}
+#ini-vend{appearance:none;border:1px solid #c6d4e0;background:#fff;color:#2b3f55;border-radius:8px;
+  min-height:44px;padding:0 16px;font-size:13.5px;cursor:pointer}
+#ini-vend b{color:var(--noite,#061322)}
+#ini-vendin{min-height:44px;padding:0 14px;font-size:14px;border:1px solid var(--azul,#1668ba);
+  border-radius:8px;background:#fff;min-width:190px}
+
+.ini-acao{background:#fff;border:1px solid #d7e2ec;border-radius:12px;
+  padding:clamp(16px,2.4vw,28px);display:grid;gap:10px}
+.ini-acao label{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#566b7f}
+.ini-linha{display:flex;gap:12px;flex-wrap:wrap}
+#ini-nome{flex:1 1 240px;min-width:0;min-height:56px;padding:0 16px;font-size:18px;
+  border:1px solid #c6d4e0;border-radius:9px;background:#fbfdfe;color:var(--noite,#061322)}
+#ini-nome:focus{outline:2px solid var(--azul,#1668ba);outline-offset:1px;border-color:transparent}
+#ini-comecar{flex:0 0 auto;min-height:56px;padding:0 26px;border:0;border-radius:9px;
+  background:var(--azul,#1668ba);color:#fff;font-size:17px;font-weight:800;cursor:pointer;
+  transition:transform 180ms cubic-bezier(.22,.72,.24,1)}
+#ini-comecar:active{transform:scale(.985)}
+
+.ini-bloco h2{margin:0 0 8px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;
+  font-weight:700;color:#566b7f}
+#ini-hoje{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#ini-hoje li{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #d7e2ec;
+  border-radius:9px;padding:10px 14px;min-height:56px}
+.ih-nome{font-size:15.5px;font-weight:700;min-width:0;overflow-wrap:anywhere}
+.ih-meta{font-size:12.5px;color:#566b7f;flex:1;min-width:0}
+.ih-bt{min-height:44px;padding:0 18px;border:1px solid var(--azul,#1668ba);background:#fff;
+  color:var(--azul,#1668ba);border-radius:8px;font-size:14px;font-weight:700;cursor:pointer}
+.ih-vazio{color:#6a7f93;font-size:14px;justify-content:center}
+
+.ini-tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.ini-tres button{min-height:64px;border:1px solid #c6d4e0;background:#fff;color:var(--noite,#061322);
+  border-radius:10px;font-size:15.5px;font-weight:700;cursor:pointer;padding:0 14px;
+  transition:border-color 180ms cubic-bezier(.22,.72,.24,1)}
+@media (hover:hover){.ini-tres button:hover{border-color:var(--azul,#1668ba)}}
+
+.ini-pe{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding-top:6px;border-top:1px solid #dbe5ee}
+.ini-pe button{appearance:none;border:0;background:none;color:var(--azul,#1668ba);
+  font-size:13.5px;font-weight:700;cursor:pointer;min-height:44px;padding:0 4px}
+.ini-pe span{font-size:10.5px;letter-spacing:.14em;color:#8ea2b5}
+
+#ini-menu{position:fixed;z-index:80;background:#0b1b2e;border:1px solid #16314d;border-radius:10px;
+  padding:6px;display:grid;gap:2px;min-width:200px;box-shadow:0 16px 40px #04101c66}
+#ini-menu button{appearance:none;border:0;background:none;color:#e8f0f8;text-align:left;
+  min-height:46px;padding:0 14px;border-radius:7px;font-size:14.5px;cursor:pointer}
+#ini-menu button:active{background:#16314d}
+@media (hover:hover){#ini-menu button:hover{background:#12283f}}
+
+@media (orientation:portrait) and (max-width:1100px){
+  #ini{gap:14px}
+  .ini-tres{grid-template-columns:1fr}
+  #ini-comecar{flex:1 1 100%}
+}
 </style>
 </head>
 <body>
@@ -7778,24 +7853,12 @@ window.SGicones={"house": "<path d=\"M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-
 'use strict';
 const IC=window.SGicones; if(!IC) return;
 const ITENS=[
- {g:'Atender'},
- {i:'house',             r:'Início',     ac:'inicio'},
- {i:'clipboard-text',    r:'Atendimento',ac:'home:atender'},
- {i:'user-focus',        r:'Medir',      ac:'home:camera'},
- {i:'image-square',      r:'Por foto',   ac:'home:medidas'},
- {g:'Mostrar'},
- {i:'eyeglasses',        r:'Linhas',     ac:'sel:#sg28-open'},
- {i:'eye',               r:'Simular',    ac:'home:simular'},
- {i:'images',            r:'Biblioteca', ac:'home:biblioteca'},
- {g:'Óptica'},
- {i:'magnifying-glass-plus',r:'Tamanho', ac:'dlg:mag22'},
- {i:'crosshair-simple',  r:'Centragem',  ac:'dlg:physics23'},
- {i:'flashlight',        r:'Raios',      ac:'dlg:ray24'},
- {i:'sunglasses',        r:'Armações',   ac:'dlg:dt19'},
- {g:'Comercial'},
- {i:'table',             r:'Tabela',     ac:'home:tabela'},
- {i:'receipt',           r:'Orçamento',  ac:'home:resumo'},
- {i:'currency-circle-dollar',r:'Preços', ac:'sel:#price25home,#price25open'},
+ {i:'house',          r:'Início',   ac:'inicio'},
+ {i:'clipboard-text', r:'Receita',  ac:'home:atender'},
+ {i:'user-focus',     r:'Medidas',  ac:'home:camera'},
+ {i:'eye',            r:'Mostrar',  ac:'menu'},
+ {i:'table',          r:'Preços',   ac:'home:tabela'},
+ {i:'receipt',        r:'Orçamento',ac:'home:resumo'},
 ];
 const svg=n=>`<svg viewBox="0 0 256 256" aria-hidden="true" focusable="false">${IC[n]||''}</svg>`;
 
@@ -7818,6 +7881,8 @@ function abrirDialogo(id){
   d.querySelectorAll('select,input[type=range]').forEach(c=>
     c.dispatchEvent(new Event('change',{bubbles:true})));
 }
+window.SGdlg=abrirDialogo;
+
 function agir(ac){
   if(ac==='inicio') return mostrarInicio();
   if(ac.startsWith('home:')){
@@ -7832,6 +7897,8 @@ function agir(ac){
     return;
   }
   if(ac.startsWith('dlg:')) return abrirDialogo(ac.slice(4));
+  if(ac==='menu'){ const b=document.querySelector('.sgb-item[data-ac="menu"]');
+    if(window.SGmostrar) window.SGmostrar(b); return; }
 }
 
 function montar(){
@@ -7843,20 +7910,13 @@ function montar(){
     ? `<span class="sgb-grupo" aria-hidden="true">${it.g}</span>`
     : `<button type="button" class="sgb-item" data-ac="${it.ac}" title="${it.r}" aria-label="${it.r}">
          ${svg(it.i)}<span>${it.r}</span></button>`).join('')
-    +'</div><div class="sgb-valor"><label class="sgb-chave">'
-    +'<input type="checkbox" id="sgb-mostrar" checked><span class="sgb-pino"></span>'
-    +'<span>Mostrar valor</span></label></div>';
+    +'</div>';
   document.body.prepend(nav);
   nav.addEventListener('click',ev=>{
     const b=ev.target.closest('.sgb-item'); if(!b) return;
     ev.stopPropagation();
     nav.querySelectorAll('.sgb-item').forEach(x=>x.classList.toggle('on',x===b));
     agir(b.dataset.ac);
-  });
-  const chave=nav.querySelector('#sgb-mostrar');
-  chave.addEventListener('change',()=>{
-    document.body.classList.toggle('sg-sem-valor',!chave.checked);
-    if(window.SGficha) window.SGficha();
   });
   document.body.classList.add('sg-com-barra');
   return true;
@@ -7957,6 +8017,244 @@ document.addEventListener('focusin',ev=>{
   if(i.type!=='text') return;
   setTimeout(()=>{ try{ i.select(); }catch(e){} },0);
 },true);
+})();
+
+/* =====================================================================
+   FERRAMENTAS DE ÓPTICA · saíram da barra e entram no menu Ferramentas
+   do palco, onde já existe grau para desenhar.
+   MOSTRAR PREÇO · a chave sai da barra e vive na etapa Resumo.
+   ===================================================================== */
+(()=>{
+'use strict';
+const TECNICAS=[['Tamanho aparente','mag22'],['Superfícies e centragem','physics23'],
+                ['Propagação da luz','ray24']];
+function ferramentas(){
+  const t=document.getElementById('sg32-tools-toggle');
+  const barra=t&&t.parentElement; if(!barra) return false;
+  if(barra.dataset.tecnicas) return true;
+  barra.dataset.tecnicas='1';
+  TECNICAS.forEach(([rot,id])=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='tgl sg-tec'; b.textContent=rot;
+    b.addEventListener('click',ev=>{ ev.stopPropagation(); if(window.SGdlg) window.SGdlg(id); });
+    barra.insertBefore(b,t);
+  });
+  return true;
+}
+function chavePreco(){
+  const corpo=document.getElementById('body'); if(!corpo) return;
+  const s=window.SGestado&&window.SGestado();
+  if(!s||s.step!==5){ const v=document.getElementById('sg-preco-chave'); if(v) v.remove(); return; }
+  if(document.getElementById('sg-preco-chave')) return;
+  const cx=document.createElement('label');
+  cx.id='sg-preco-chave'; cx.className='sgb-chave sg-precochave';
+  const ligado=!document.body.classList.contains('sg-sem-valor');
+  cx.innerHTML=`<input type="checkbox" ${ligado?'checked':''}><span class="sgb-pino"></span>`
+    +`<span>Mostrar preço ao cliente</span>`;
+  cx.querySelector('input').addEventListener('change',e=>{
+    document.body.classList.toggle('sg-sem-valor',!e.target.checked);
+    if(window.SGficha) window.SGficha();
+  });
+  corpo.prepend(cx);
+}
+let p=false;
+function ciclo(){ if(p) return; p=true;
+  requestAnimationFrame(()=>{ p=false; try{ ferramentas(); chavePreco(); }catch(e){} }); }
+['click','change'].forEach(e=>document.addEventListener(e,ciclo,true));
+setTimeout(ciclo,1400); setTimeout(ciclo,3000);
+})();
+
+/* =====================================================================
+   TELA INICIAL · o balcão começa aqui: nome do cliente, um botão,
+   e os atendimentos de hoje para retomar. O resto saiu.
+   ===================================================================== */
+(()=>{
+'use strict';
+const CH='sanger.hoje', CHV='sanger.vendedor';
+const PASSOS=['Receita','Linha','Material','Proteção','Plano','Resumo'];
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hoje=()=>new Date().toISOString().slice(0,10);
+const hora=d=>new Date(d).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+
+/* ---------- guarda dos atendimentos ---------- */
+function ler(){
+  try{ const v=JSON.parse(localStorage.getItem(CH)||'[]');
+    return Array.isArray(v)?v.filter(r=>r&&r.dia===hoje()):[]; }catch(e){ return []; }
+}
+function gravar(lista){
+  try{ localStorage.setItem(CH,JSON.stringify(lista.slice(0,8))); }catch(e){}
+}
+let atual=null;
+function salvar(){
+  const s=window.SGestado&&window.SGestado(); if(!s||!atual) return;
+  let st=null;
+  try{ st=JSON.parse(JSON.stringify(s,(k,v)=>v instanceof Set?{__conj:[...v]}:v)); }
+  catch(e){ return; }
+  const lista=ler().filter(r=>r.id!==atual);
+  lista.unshift({id:atual,dia:hoje(),nome:s.cliente||'Sem nome',quando:Date.now(),
+                 passo:s.step|0,estado:st});
+  gravar(lista); pintarHoje();
+}
+let aguarda=null;
+function salvarDepois(){ clearTimeout(aguarda); aguarda=setTimeout(salvar,900); }
+
+function retomar(id){
+  const r=ler().find(x=>x.id===id); if(!r) return;
+  const s=window.SGestado&&window.SGestado(); if(!s) return;
+  Object.keys(r.estado).forEach(k=>{
+    if(k==='mode') return;
+    const v=r.estado[k];
+    /* conjuntos viram lista no armazenamento e voltam a ser conjunto aqui */
+    if(v&&typeof v==='object'&&Array.isArray(v.__conj)) s[k]=new Set(v.__conj);
+    else if(s[k] instanceof Set) s[k]=new Set(Array.isArray(v)?v:[]);
+    else s[k]=v;
+  });
+  atual=id;
+  const b=document.querySelector('.homegrid [data-home="atender"]'); if(b) b.click();
+  setTimeout(()=>{
+    const p=document.querySelector(`.step[data-s="${r.passo||0}"]`); if(p) p.click();
+  },260);
+}
+
+/* ---------- interface ---------- */
+function vendedor(){ try{ return localStorage.getItem(CHV)||''; }catch(e){ return ''; } }
+function pintarHoje(){
+  const ul=document.querySelector('#ini-hoje'); if(!ul) return;
+  const l=ler();
+  ul.innerHTML=l.length
+    ? l.slice(0,4).map(r=>`<li><span class="ih-nome">${esc(r.nome)}</span>
+        <span class="ih-meta">${hora(r.quando)} · parou em ${esc(PASSOS[r.passo]||PASSOS[0])}</span>
+        <button type="button" class="ih-bt" data-id="${esc(r.id)}">Retomar</button></li>`).join('')
+    : '<li class="ih-vazio">Nenhum atendimento hoje.</li>';
+}
+function pintarVendedor(){
+  const e=document.querySelector('#ini-vend b'); if(e) e.textContent=vendedor()||'definir';
+}
+
+function comecar(){
+  const campo=document.querySelector('#ini-nome');
+  const nome=(campo&&campo.value||'').trim();
+  const s=window.SGestado&&window.SGestado();
+  if(s){ s.cliente=nome; s.vendedor=vendedor()||s.vendedor; }
+  atual='a'+Date.now().toString(36);
+  const b=document.querySelector('.homegrid [data-home="atender"]'); if(b) b.click();
+  setTimeout(()=>{ const i=document.getElementById('rx-OD-sph'); if(i){ i.focus(); i.select&&i.select(); } salvar(); },320);
+}
+function legado(sel){ const e=document.querySelector(sel); if(e) e.click(); }
+
+const MOSTRAR=[
+  ['Linhas Sanger','#sg28-open'],
+  ['Simular visão','.homegrid [data-home="simular"]'],
+  ['Biblioteca visual','.homegrid button.ini-bib'],
+  ['Apresentação','.ini-apresalvo'],
+];
+function menuMostrar(ancora){
+  let m=document.getElementById('ini-menu');
+  if(m){ m.remove(); return; }
+  m=document.createElement('div'); m.id='ini-menu';
+  m.innerHTML=MOSTRAR.map(([r,s])=>`<button type="button" data-sel="${esc(s)}">${esc(r)}</button>`).join('');
+  document.body.append(m);
+  const r=ancora.getBoundingClientRect();
+  m.style.left=Math.max(10,Math.min(r.left,innerWidth-m.offsetWidth-10))+'px';
+  m.style.top=(r.top-m.offsetHeight-8)+'px';
+  m.addEventListener('click',ev=>{
+    const b=ev.target.closest('button'); if(!b) return;
+    m.remove(); legado(b.dataset.sel);
+  });
+  setTimeout(()=>document.addEventListener('pointerdown',function fecha(e){
+    if(!e.target.closest('#ini-menu')){ m.remove(); document.removeEventListener('pointerdown',fecha,true); }
+  },true),0);
+}
+
+window.SGmostrar=menuMostrar;
+
+function montar(){
+  const home=document.querySelector('#home'), velho=home&&home.querySelector('.homein');
+  if(!home||!velho) return false;
+  if(document.getElementById('ini')) return true;
+  /* o conteúdo antigo continua vivo e escondido: os gatilhos dele ainda são usados */
+  velho.classList.add('ini-legado');
+  const bib=[...velho.querySelectorAll('.homegrid button')].find(b=>/biblioteca/i.test(b.textContent));
+  if(bib) bib.classList.add('ini-bib');
+  const apres=[...velho.querySelectorAll('button')].find(b=>/apresenta/i.test(b.textContent));
+  if(apres) apres.classList.add('ini-apresalvo');
+
+  const nv=document.createElement('div'); nv.id='ini';
+  nv.innerHTML=`<header class="ini-topo">
+      <div class="ini-marca"></div>
+      <button type="button" id="ini-vend">Vendedor: <b>definir</b></button>
+    </header>
+    <section class="ini-acao">
+      <label for="ini-nome">Nome do cliente</label>
+      <div class="ini-linha">
+        <input id="ini-nome" type="text" autocomplete="off" placeholder="Como o cliente se chama">
+        <button type="button" id="ini-comecar">Começar atendimento</button>
+      </div>
+    </section>
+    <section class="ini-bloco">
+      <h2>Atendimentos de hoje</h2>
+      <ul id="ini-hoje"></ul>
+    </section>
+    <nav class="ini-tres" aria-label="Outras ações">
+      <button type="button" data-ac="mostrar">Mostrar ao cliente</button>
+      <button type="button" data-ac="preco">Consultar preço</button>
+      <button type="button" data-ac="foto">Medir pela foto</button>
+    </nav>
+    <footer class="ini-pe">
+      <button type="button" data-ac="apres">Apresentação Sanger</button>
+      <span>SANGER / OPTICAL INTELLIGENCE</span>
+    </footer>`;
+  home.append(nv);
+  /* o logotipo é injetado por outra camada: copia quando ele existir */
+  const alvo=nv.querySelector('.ini-marca');
+  const copiar=()=>{
+    const m=document.getElementById('homeBrand');
+    if(m&&m.innerHTML.trim()){ alvo.innerHTML=m.innerHTML; return true; }
+    const p=document.querySelector('#sg28-portfolio .sg28-logo');
+    if(p){ alvo.innerHTML=p.outerHTML; return true; }
+    return false;
+  };
+  if(!copiar()){ let n=0; const t=setInterval(()=>{ if(copiar()||++n>12) clearInterval(t); },300); }
+
+  nv.addEventListener('click',ev=>{
+    const b=ev.target.closest('button'); if(!b) return;
+    if(b.id==='ini-comecar') return comecar();
+    if(b.id==='ini-vend') return trocarVendedor(b);
+    const ac=b.dataset.ac;
+    if(ac==='mostrar') return menuMostrar(b);
+    if(ac==='preco') return legado('.homegrid [data-home="tabela"]');
+    if(ac==='foto')  return legado('.homegrid [data-home="medidas"]');
+    if(ac==='apres') return legado('.ini-apresalvo');
+  });
+  document.querySelector('#ini-hoje').addEventListener('click',ev=>{
+    const b=ev.target.closest('.ih-bt'); if(b) retomar(b.dataset.id);
+  });
+  nv.querySelector('#ini-nome').addEventListener('keydown',ev=>{ if(ev.key==='Enter') comecar(); });
+  pintarHoje(); pintarVendedor();
+  ['change','click'].forEach(e=>document.addEventListener(e,()=>{ if(atual) salvarDepois(); },true));
+  return true;
+}
+
+function trocarVendedor(bt){
+  const atualN=vendedor();
+  const campo=document.createElement('input');
+  campo.type='text'; campo.id='ini-vendin'; campo.value=atualN; campo.placeholder='Seu nome';
+  bt.replaceWith(campo); campo.focus(); campo.select();
+  const fim=()=>{
+    const v=campo.value.trim();
+    try{ localStorage.setItem(CHV,v); }catch(e){}
+    const s=window.SGestado&&window.SGestado(); if(s) s.vendedor=v;
+    campo.replaceWith(bt); pintarVendedor();
+  };
+  campo.addEventListener('blur',fim);
+  campo.addEventListener('keydown',ev=>{ if(ev.key==='Enter'||ev.key==='Escape') campo.blur(); });
+}
+
+if(!montar()){
+  const obs=new MutationObserver(()=>{ if(montar()) obs.disconnect(); });
+  obs.observe(document.body,{childList:true,subtree:true});
+  setTimeout(montar,1200); setTimeout(()=>obs.disconnect(),9000);
+}
 })();
 </script>
 </body>
