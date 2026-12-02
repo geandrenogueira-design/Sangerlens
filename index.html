@@ -1027,10 +1027,13 @@ body.sg-sem-valor .tot b,body.sg-sem-valor .price,body.sg-sem-valor .plan .price
   body.sg-com-barra #sg28-portfolio.sg32-port{height:calc(100dvh - 80px)}
   body.sg-com-barra .an-dlg{margin-bottom:80px}
 }
-@media (max-width:820px){
+/* tela estreita: sem rótulo, para os 14 caberem sem arrastar */
+@media (max-width:1000px){
   .sgb-item span{display:none}
-  .sgb-item{min-width:50px}
+  .sgb-item{min-width:48px;padding:6px 4px}
   .sgb-chave span{display:none}
+  .sgb-valor{padding:0 8px 0 10px}
+  .sgb-grupo{margin:0 5px}
 }
 
 /* ===========================================================
@@ -1154,8 +1157,8 @@ body.sg-com-barra #app header .tot{display:none}
     <div class="medrow">
       <label class="btn pri filebtn">Tirar ou escolher foto<input type="file" accept="image/*" capture="environment" id="medFile" hidden></label>
       <button type="button" class="btn" id="medUndo" disabled>Desfazer</button>
-      <div class="field"><label for="medA">Lente (mm)</label><input class="txt num" id="medA" type="number" inputmode="decimal" step="0.5" placeholder="52"></div>
-      <div class="field"><label for="medP">Ponte (mm)</label><input class="txt num" id="medP" type="number" inputmode="decimal" step="0.5" placeholder="18"></div>
+      <div class="field"><label for="medA">Lente (mm)</label><input class="txt num" id="medA" type="text" inputmode="decimal" placeholder="52"></div>
+      <div class="field"><label for="medP">Ponte (mm)</label><input class="txt num" id="medP" type="text" inputmode="decimal" placeholder="18"></div>
     </div>
     <div class="medres" id="medRes"></div>
     <p class="medfine">Estimativa por foto: confirme com o pupilômetro antes de pedir a lente. A foto fica só neste aparelho.</p>
@@ -5869,7 +5872,7 @@ function fieldHtml(e,k,label,step){
   const mode=(k==='sph'||k==='cyl')?'':` inputmode="${k==='axis'?'numeric':'decimal'}"`;   // sph/cyl: teclado com sinal de menos no iOS
   return `<div class="field"><label for="rx-${e}-${k}">${label}</label><div class="num-in">
     <button type="button" data-act="rx" data-e="${e}" data-k="${k}" data-d="${-step}" aria-label="Diminuir ${label.toLowerCase()} ${e}">−</button>
-    <input id="rx-${e}-${k}" class="num" type="number"${mode} step="${k==='axis'?1:0.25}" min="${LIM[k][0]}" max="${LIM[k][1]}" value="${val}" data-e="${e}" data-k="${k}">
+    <input id="rx-${e}-${k}" class="num" type="text"${mode} data-passo="${k==='axis'?1:0.25}" min="${LIM[k][0]}" max="${LIM[k][1]}" value="${val}" data-e="${e}" data-k="${k}">
     <button type="button" data-act="rx" data-e="${e}" data-k="${k}" data-d="${step}" aria-label="Aumentar ${label.toLowerCase()} ${e}">+</button></div></div>`;
 }
 const eyeHtml=(e,i)=>`<fieldset class="eye" style="--i:${i}"><div class="eyehead"><b>${e}</b><span>${e==='OD'?'Olho direito':'Olho esquerdo'}</span></div>
@@ -5883,7 +5886,7 @@ function optHtml(act,o,pressed,i,extra=''){
 
 
 const rxbarHtml=()=>eyes.map(e=>`<div class="rxeye" role="group" aria-label="Receita ${e==='OD'?'do olho direito':'do olho esquerdo'}"><b>${e}</b>${fieldHtml(e,'sph','Esférico',0.25)}${fieldHtml(e,'cyl','Cilíndrico',0.25)}${fieldHtml(e,'axis','Eixo',5)}${fieldHtml(e,'add','Adição',0.25)}</div>`).join('');
-const mField=(k,label,v)=>`<div class="field"><label for="m-${k}">${label}</label><input class="txt num" id="m-${k}" type="number" inputmode="decimal" step="0.5" placeholder="–" data-m="${k}" value="${v??''}"></div>`;
+const mField=(k,label,v)=>`<div class="field"><label for="m-${k}">${label}</label><input class="txt num" id="m-${k}" type="text" inputmode="decimal" placeholder="–" data-m="${k}" value="${v??''}"></div>`;
 const notesHtml=n=>n.length?`<div class="notes">${n.map(x=>`<div class="note ${x.t==='warn'?'warn':''}"><b>${x.h}</b><span>${x.x}</span></div>`).join('')}</div>`:'';
 
 function leituraHtml(){
@@ -7939,6 +7942,21 @@ if(!iniciar()){
   setTimeout(iniciar,1200); setTimeout(()=>obs.disconnect(),9000);
 }
 window.SGficha=pintar;
+})();
+
+/* =====================================================================
+   CAMPOS DE GRAU · o vendedor digita com vírgula e o campo seleciona tudo
+   ao receber o toque, para não somar dígito em cima do valor antigo.
+   ===================================================================== */
+(()=>{
+'use strict';
+document.addEventListener('focusin',ev=>{
+  const i=ev.target;
+  if(!(i instanceof HTMLInputElement)) return;
+  if(!i.classList.contains('num')&&!i.classList.contains('txt')) return;
+  if(i.type!=='text') return;
+  setTimeout(()=>{ try{ i.select(); }catch(e){} },0);
+},true);
 })();
 </script>
 </body>
