@@ -832,6 +832,30 @@ dialog::backdrop{-webkit-backdrop-filter:blur(2px)}
 @media (orientation:portrait) and (max-width:1100px){
   #home{align-content:safe center}
 }
+
+/* ===========================================================
+   MEDIDA AO VIVO · câmera e rastreamento
+   =========================================================== */
+#cam{position:fixed;inset:0;z-index:56;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+     background:var(--noite,#061322);color:#eef3f6}
+#cam[hidden]{display:none}
+#camStage{position:relative;min-height:0;overflow:hidden;background:#04101c}
+#camV,#camC{position:absolute;inset:0;width:100%;height:100%}
+#camV{object-fit:contain;background:#04101c}
+#camC{pointer-events:auto;touch-action:none}
+.campill{font-size:13px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12);
+         color:#eef3f6;letter-spacing:.01em}
+.campill.bom{background:rgba(126,242,176,.18);color:#7ef2b0}
+#cam .medempty{position:absolute;inset:auto 24px 24px;text-align:center;font-size:15px;line-height:1.5;
+               color:#cfe0ec;margin:0}
+#cam .medbot{background:var(--surface,#fff);color:var(--text,#061322)}
+#cam .btn[aria-pressed="true"]{background:var(--azul,#1668ba);border-color:var(--azul,#1668ba);color:#fff}
+#cam .seg{background:rgba(6,19,34,.06);border-radius:10px;padding:3px;display:flex}
+#cam .field{min-width:104px}
+@media (orientation:portrait) and (max-width:1100px){
+  #cam .medrow{gap:12px}
+  #cam .medrow .btn{flex:1 1 auto}
+}
 </style>
 </head>
 <body>
@@ -6895,6 +6919,390 @@ d.addEventListener('pointerdown',e=>{
 },true);
 
 trava();
+})();
+</script>
+<script id="sanger-cam">/* Geometria da medida ao vivo. Funções puras: entram marcos faciais, sai medida em mm.
+   Todas as contas em pixels da imagem; a escala vem do diâmetro visível da íris. */
+(function(root){
+'use strict';
+/* marcos da linha média do rosto (testa, dorso do nariz, columela, queixo) */
+const SAG=[10,151,9,8,168,6,197,195,5,4,1,19,94,2,164,200,199,175,152];
+const IRIS_A=[468,469,470,471,472], IRIS_B=[473,474,475,476,477];
+
+const px=(p,W,H)=>({x:p.x*W,y:p.y*H,z:(p.z||0)*W});
+const sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y});
+const dot=(a,b)=>a.x*b.x+a.y*b.y;
+const hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function mediana(v){ const s=[...v].sort((a,b)=>a-b), n=s.length; if(!n) return NaN;
+  return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2; }
+/* diâmetro do círculo da íris: as duas maiores distâncias entre os quatro pontos da borda
+   são os dois diâmetros, qualquer que seja a ordem em que o modelo os devolve */
+function diamIris(pts){ const d=[]; for(let i=0;i<4;i++) for(let j=i+1;j<4;j++) d.push(hyp(pts[i],pts[j]));
+  d.sort((a,b)=>b-a); return (d[0]+d[1])/2; }
+
+/* ângulos da cabeça, em graus, a partir das coordenadas 3D do modelo */
+function pose(L,W,H){
+  const P=i=>px(L[i],W,H);
+  const e1=P(234), e2=P(454), t=P(10), q=P(152);
+  const yaw=Math.atan2(e2.z-e1.z, Math.hypot(e2.x-e1.x,e2.y-e1.y))*180/Math.PI;
+  const pitch=Math.atan2(q.z-t.z, Math.hypot(q.x-t.x,q.y-t.y))*180/Math.PI;
+  return {yaw,pitch};
+}
+
+/* uma leitura a partir de um quadro. marcas: {OD:{a,b},OE:{a,b}} ou null */
+function leitura(L,W,H,op){
+  if(!L||L.length<478) return null;
+  const o=Object.assign({hvid:11.7,espelhada:false},op||{});
+  const P=i=>px(L[i],W,H);
+  const cA=P(IRIS_A[0]), cB=P(IRIS_B[0]);
+  const dA=diamIris(IRIS_A.slice(1).map(P)), dB=diamIris(IRIS_B.slice(1).map(P));
+  /* esquerda da imagem = olho direito da pessoa, porque ela está de frente para a câmera.
+     se o aparelho entregar a imagem espelhada, a troca é explícita */
+  let od=cA, oe=cB, dod=dA, doe=dB;
+  if((cA.x>cB.x)!==!!o.espelhada){ od=cB; oe=cA; dod=dB; doe=dA; }
+  const d=hyp(od,oe); if(!(d>1)) return null;
+  const u={x:(oe.x-od.x)/d,y:(oe.y-od.y)/d}, v={x:-u.y,y:u.x};
+  const roll=Math.atan2(u.y,u.x)*180/Math.PI;
+  const smid=mediana(SAG.map(i=>dot(sub(P(i),od),u)));
+  const iris=(dod+doe)/2; if(!(iris>4)) return null;
+  const mm=o.hvid/iris;                       /* milímetros por pixel */
+  const r={ dnpOD:Math.abs(smid)*mm, dnpOE:Math.abs(d-smid)*mm,
+            irisPx:iris, dIrisPx:d, roll, mmPorPx:mm };
+  Object.assign(r,pose(L,W,H));
+  if(o.marcas){                               /* altura: componente vertical da marca na base da lente */
+    if(o.marcas.OD) r.altOD=o.marcas.OD.b*d*mm;
+    if(o.marcas.OE) r.altOE=o.marcas.OE.b*d*mm;
+  }
+  r.base={od,oe,u,v,d};
+  return r;
+}
+
+/* guarda uma marca em coordenadas do rosto, para acompanhar a cabeça entre quadros */
+function marcar(base,ponto,olho){
+  const c=olho==='OD'?base.od:base.oe, w=sub(ponto,c);
+  return {a:dot(w,base.u)/base.d, b:dot(w,base.v)/base.d};
+}
+function ondeEsta(base,m,olho){
+  const c=olho==='OD'?base.od:base.oe;
+  return {x:c.x+(m.a*base.u.x+m.b*base.v.x)*base.d, y:c.y+(m.a*base.u.y+m.b*base.v.y)*base.d};
+}
+
+/* média das leituras com descarte de valores destoantes (3 desvios robustos) */
+function media(vals){
+  const v=vals.filter(x=>typeof x==='number'&&isFinite(x)); if(!v.length) return null;
+  const md=mediana(v), mad=mediana(v.map(x=>Math.abs(x-md)))*1.4826;
+  const lim=Math.max(mad*3,0.15), bons=v.filter(x=>Math.abs(x-md)<=lim);
+  const u=bons.length?bons:v, m=u.reduce((a,b)=>a+b,0)/u.length;
+  const dp=u.length>1?Math.sqrt(u.reduce((a,b)=>a+(b-m)*(b-m),0)/(u.length-1)):0;
+  return {media:m,dp,n:u.length,fora:v.length-u.length,min:Math.min(...u),max:Math.max(...u)};
+}
+/* DP de longe a partir da DP de perto medida a uma distância de trabalho (mm),
+   com o centro de rotação 27 mm atrás do plano da armação */
+const paraLonge=(dp,distMm)=>dp*(distMm+27)/distMm;
+
+root.SGgeo={leitura,marcar,ondeEsta,media,mediana,diamIris,pose,paraLonge,SAG,IRIS_A,IRIS_B};
+})(typeof window!=='undefined'?window:globalThis);
+
+/* =====================================================================
+   MEDIDA AO VIVO · câmera do tablet com rastreamento do rosto
+   A escala vem do diâmetro visível da íris (11,7 mm é a média da população;
+   o campo aceita o valor medido no cliente). O app lê vários quadros, descarta
+   os destoantes e entrega a média de DNP e altura.
+   ===================================================================== */
+(()=>{
+'use strict';
+const G=window.SGgeo; if(!G) return;
+const $=s=>document.querySelector(s);
+const fmt=(v,c=1)=>v==null||!isFinite(v)?'–':v.toFixed(c).replace('.',',');
+
+const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/';
+const cam={st:null,mesh:null,marcas:{},base:null,ultima:null,coletando:false,leituras:[],
+           modo:null,pronto:false,carregando:false,erro:null,resultado:null};
+
+/* ---------- interface ---------- */
+const HTML=`<section id="cam" hidden aria-label="Medida ao vivo com a câmera">
+ <div class="medtop"><b>Medida com a câmera</b>
+  <span id="camQual" class="campill">iniciando</span>
+  <button type="button" class="tgl" id="camClose">Fechar</button></div>
+ <div class="medstage" id="camStage">
+  <video id="camV" playsinline muted autoplay></video>
+  <canvas id="camC" aria-label="Rosto com as marcações da medida"></canvas>
+  <p class="medempty" id="camEmpty">O cliente usa a armação escolhida, de frente para o tablet, com os olhos na altura da câmera.</p>
+ </div>
+ <div class="medbot">
+  <div class="medrow">
+   <button type="button" class="btn pri" id="camGo" disabled>Medir</button>
+   <button type="button" class="btn" id="camMark" aria-pressed="false">Marcar base das lentes</button>
+   <div class="seg" id="camFix" role="group" aria-label="Onde o cliente olha">
+    <button type="button" data-f="longe" aria-pressed="true">Olha longe</button>
+    <button type="button" data-f="perto" aria-pressed="false">Olha a câmera</button></div>
+   <div class="field"><label for="camHvid">Íris (mm)</label>
+    <input class="txt num" id="camHvid" type="text" inputmode="decimal" value="11,7"></div>
+   <div class="field"><label for="camDist">Distância (cm)</label>
+    <input class="txt num" id="camDist" type="text" inputmode="decimal" placeholder="–"></div>
+   <label class="chk"><input type="checkbox" id="camEsp">Imagem espelhada</label>
+  </div>
+  <div class="medres" id="camRes"></div>
+  <p class="medfine" id="camFine">A escala vem do diâmetro da íris, 11,7 mm na média da população: é estimativa, não medida de pupilômetro. Se o pupilômetro acusar diferença constante, ajuste o campo Íris. A imagem fica só neste aparelho.</p>
+ </div></section>`;
+
+function montar(){
+  if($('#cam')) return;
+  document.body.insertAdjacentHTML('beforeend',HTML);
+  const grid=document.querySelector('.homegrid');
+  if(grid&&!grid.querySelector('[data-home="camera"]')){
+    const b=document.createElement('button'); b.type='button'; b.dataset.home='camera';
+    b.innerHTML=`<svg class="home-icon" aria-hidden="true" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M224 40v36M224 180v36h-36M76 216H40v-36M32 76V40h36"/><circle cx="128" cy="112" r="28"/><path d="M85 170a52 52 0 0 1 86 0"/></svg>`
+      +`<span><b>Medida com a câmera</b><small>DNP e altura pela câmera do tablet, com média de várias leituras.</small></span>`
+      +`<svg class="home-arrow" aria-hidden="true" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M40 128h176M152 64l64 64-64 64"/></svg>`;
+    const fotoBtn=grid.querySelector('[data-home="medidas"]');
+    fotoBtn&&fotoBtn.nextSibling?grid.insertBefore(b,fotoBtn.nextSibling):grid.appendChild(b);
+  }
+}
+
+/* ---------- rastreador ---------- */
+function carregarScript(src){ return new Promise((ok,nao)=>{
+  const s=document.createElement('script'); s.src=src; s.crossOrigin='anonymous';
+  s.onload=()=>ok(src); s.onerror=()=>nao(new Error(src)); document.head.appendChild(s); }); }
+
+async function carregarMesh(){
+  if(cam.mesh||cam.carregando) return cam.mesh;
+  cam.carregando=true;
+  const locais=new URL('rastreador/',location.href).href;
+  let base=null;
+  for(const b of [locais,CDN]){
+    try{ await carregarScript(b+'face_mesh.js'); base=b; break; }catch(e){}
+  }
+  cam.carregando=false;
+  if(!base||!window.FaceMesh){ cam.erro='rastreador'; return null; }
+  const m=new window.FaceMesh({locateFile:f=>base+f});
+  m.setOptions({maxNumFaces:1,refineLandmarks:true,minDetectionConfidence:.5,minTrackingConfidence:.5});
+  m.onResults(aoLer);
+  cam.mesh=m; return m;
+}
+
+/* ---------- câmera ---------- */
+async function abrir(v){
+  montar();
+  const sec=$('#cam'); if(!sec) return;
+  if(!v){ fechar(); return; }
+  sec.hidden=false; document.body.classList.add('sg-travado');
+  qual('abrindo a câmera');
+  try{
+    cam.st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',
+      width:{ideal:1920},height:{ideal:1080}},audio:false});
+  }catch(e){
+    qual('sem câmera');
+    $('#camEmpty').textContent=location.protocol==='https:'||location.hostname==='localhost'
+      ? 'A câmera foi recusada. Autorize o acesso à câmera para este endereço e abra de novo.'
+      : 'A câmera só funciona na versão hospedada em HTTPS. Abrindo o arquivo direto do aparelho, o navegador bloqueia o acesso.';
+    $('#camEmpty').hidden=false; return;
+  }
+  const vd=$('#camV'); vd.srcObject=cam.st; await vd.play().catch(()=>{});
+  $('#camEmpty').hidden=true;
+  qual('carregando o rastreador');
+  const m=await carregarMesh();
+  if(!m){ qual('sem rastreador');
+    $('#camEmpty').textContent='Os arquivos do rastreador não foram encontrados ao lado do aplicativo nem na internet. Envie a pasta rastreador/ para o mesmo endereço do arquivo.';
+    $('#camEmpty').hidden=false; return; }
+  cam.pronto=true; $('#camGo').disabled=false; laco();
+}
+function fechar(volta){
+  const sec=$('#cam'); if(sec) sec.hidden=true;
+  if(cam.doMenu&&volta!==false){ const hm=document.querySelector('#home'); if(hm) hm.hidden=false; }
+  cam.doMenu=false;
+  document.body.classList.remove('sg-travado');
+  cam.coletando=false; cam.pronto=false;
+  if(cam.st){ cam.st.getTracks().forEach(t=>t.stop()); cam.st=null; }
+  const vd=$('#camV'); if(vd) vd.srcObject=null;
+}
+async function laco(){
+  const vd=$('#camV');
+  while(cam.pronto&&cam.st&&!$('#cam').hidden){
+    if(vd.readyState>=2){ try{ await cam.mesh.send({image:vd}); }catch(e){ } }
+    await new Promise(r=>requestAnimationFrame(r));
+  }
+}
+
+/* ---------- leitura de cada quadro ---------- */
+function aoLer(res){
+  const vd=$('#camV'), W=vd.videoWidth, H=vd.videoHeight;
+  const L=res.multiFaceLandmarks&&res.multiFaceLandmarks[0];
+  if(!L||!W){ cam.ultima=null; qual('sem rosto'); desenhar(null); return; }
+  const r=G.leitura(L,W,H,{hvid:hvid(),espelhada:$('#camEsp').checked,marcas:cam.marcas});
+  cam.ultima=r; if(!r){ qual('sem rosto'); desenhar(null); return; }
+  cam.base=r.base;
+  const p=problema(r);
+  qual(cam.coletando?('medindo · '+cam.leituras.length):(p||'pronto'),!p);
+  if(cam.coletando&&!p) cam.leituras.push(r);
+  desenhar(r);
+}
+const hvid=()=>{ const v=parseFloat(String($('#camHvid').value).replace(',','.'));
+  return isFinite(v)&&v>8&&v<15?v:11.7; };
+function problema(r){
+  if(Math.abs(r.yaw)>5) return 'vire o rosto para a câmera';
+  if(Math.abs(r.pitch)>8) return 'queixo na horizontal';
+  if(Math.abs(r.roll)>6) return 'endireite a cabeça';
+  if(r.irisPx<16) return 'aproxime o tablet';
+  if(r.irisPx>90) return 'afaste um pouco';
+  return null;
+}
+function qual(t,ok){ const e=$('#camQual'); if(!e) return;
+  e.textContent=t; e.classList.toggle('bom',!!ok); }
+
+/* ---------- desenho ---------- */
+function desenhar(r){
+  const cv=$('#camC'), vd=$('#camV'); if(!cv||!vd.videoWidth) return;
+  const cx=cv.getBoundingClientRect(), dpr=Math.min(devicePixelRatio||1,2);
+  if(cv.width!==Math.round(cx.width*dpr)){ cv.width=Math.round(cx.width*dpr); cv.height=Math.round(cx.height*dpr); }
+  const g=cv.getContext('2d'); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height);
+  const k=Math.min(cx.width/vd.videoWidth,cx.height/vd.videoHeight)*dpr;
+  const ox=(cv.width-vd.videoWidth*k)/2, oy=(cv.height-vd.videoHeight*k)/2;
+  cam.vista={k,ox,oy,dpr};
+  if(!r) return;
+  g.setTransform(k,0,0,k,ox,oy);
+  g.save(); g.beginPath(); g.rect(0,0,vd.videoWidth,vd.videoHeight); g.clip();   /* o traçado não passa das bordas do vídeo */
+  const e=dpr/k;                       /* um pixel de tela em unidades do vídeo */
+  g.lineWidth=2*e; g.font=(16*e)+'px system-ui,sans-serif'; g.textBaseline='alphabetic';
+  const b=r.base;
+  /* linha média */
+  const Lp=1200;
+  g.strokeStyle='rgba(255,255,255,.5)'; g.setLineDash([9*e,9*e]); g.beginPath();
+  const sm=r.dnpOD/r.mmPorPx, c={x:b.od.x+b.u.x*sm,y:b.od.y+b.u.y*sm};
+  g.moveTo(c.x-b.v.x*Lp,c.y-b.v.y*Lp); g.lineTo(c.x+b.v.x*Lp,c.y+b.v.y*Lp); g.stroke(); g.setLineDash([]);
+  /* íris */
+  for(const [olho,p] of [['OD',b.od],['OE',b.oe]]){
+    g.strokeStyle=olho==='OD'?'#4db4ff':'#ffc14d';
+    g.beginPath(); g.arc(p.x,p.y,r.irisPx/2,0,7); g.stroke();
+    g.beginPath(); g.moveTo(p.x-8*e,p.y); g.lineTo(p.x+8*e,p.y);
+    g.moveTo(p.x,p.y-8*e); g.lineTo(p.x,p.y+8*e); g.stroke();
+    g.fillStyle=g.strokeStyle; g.fillText(olho,p.x-13*e,p.y-r.irisPx/2-10*e);
+  }
+  /* marcas da base das lentes */
+  for(const olho of ['OD','OE']){
+    const m=cam.marcas[olho]; if(!m) continue;
+    const q=G.ondeEsta(b,m,olho);
+    const meio=Math.max(r.irisPx*1.6,26*e);
+    g.strokeStyle='#7ef2b0'; g.lineWidth=3*e; g.beginPath();
+    g.moveTo(q.x-b.u.x*meio,q.y-b.u.y*meio); g.lineTo(q.x+b.u.x*meio,q.y+b.u.y*meio); g.stroke();
+    g.lineWidth=2*e;
+  }
+  if(cam.modo==='marcar'){
+    g.fillStyle='rgba(126,242,176,.95)';
+    g.fillText(cam.marcas.OD?'toque na base da lente do OE':'toque na base da lente do OD',
+      b.od.x-40*e, b.od.y+b.d*0.95);
+  }
+  g.restore();
+}
+
+/* ---------- medir ---------- */
+async function medir(){
+  if(!cam.pronto) return;
+  cam.leituras=[]; cam.coletando=true; cam.resultado=null;
+  $('#camGo').disabled=true; $('#camRes').innerHTML='';
+  const t0=performance.now();
+  while(performance.now()-t0<4200&&cam.coletando&&!$('#cam').hidden)
+    await new Promise(r=>setTimeout(r,80));
+  cam.coletando=false; $('#camGo').disabled=false;
+  concluir();
+}
+function concluir(){
+  const v=cam.leituras, out=$('#camRes');
+  if(v.length<15){ out.innerHTML=`<span class="warn">Só ${v.length} leituras boas em quatro segundos. Mantenha o rosto parado e de frente e meça de novo.</span>`; qual('poucas leituras'); return; }
+  const od=G.media(v.map(x=>x.dnpOD)), oe=G.media(v.map(x=>x.dnpOE));
+  const aod=G.media(v.map(x=>x.altOD)), aoe=G.media(v.map(x=>x.altOE));
+  const dp=od.media+oe.media, perto=($('#camFix button[aria-pressed="true"]')||{dataset:{}}).dataset.f==='perto';
+  const dcm=parseFloat(String($('#camDist').value).replace(',','.'));
+  cam.resultado={dnpOD:od.media,dnpOE:oe.media,altOD:aod&&aod.media,altOE:aoe&&aoe.media};
+  const esp=Math.max(od.dp,oe.dp), av=[];
+  if(esp>0.4) av.push(`As leituras variaram ${fmt(esp,2)} mm entre si: repita com o rosto mais firme.`);
+  if(perto&&!(dcm>10)) av.push('O cliente olhou para a câmera, então este é o valor de perto. Informe a distância de trabalho para ver o de longe.');
+  if(Math.abs(od.media-oe.media)>4) av.push('As duas DNP ficaram muito diferentes: confira se a cabeça estava de frente.');
+  if(!aod) av.push('Sem a base das lentes marcada, a altura não é calculada.');
+  foraDaFaixa(cam.resultado).forEach(x=>av.push(x));
+  const linha=(r,m)=>`<span>${r} <b>${fmt(m.media)}</b> mm <small class="mut">± ${fmt(m.dp,2)} · ${m.n} leituras</small></span>`;
+  out.innerHTML=linha('DNP OD',od)+linha('DNP OE',oe)
+    +`<span>DP <b>${fmt(dp)}</b> mm ${perto?'<small class="mut">de perto</small>':'<small class="mut">de longe</small>'}</span>`
+    +(perto&&dcm>10?`<span>DP de longe <b>${fmt(G.paraLonge(dp,dcm*10))}</b> mm <small class="mut">calculada para ${fmt(dcm,0)} cm</small></span>`:'')
+    +(aod?`<span>Altura OD <b>${fmt(aod.media)}</b> mm</span>`:'')
+    +(aoe?`<span>Altura OE <b>${fmt(aoe.media)}</b> mm</span>`:'')
+    +`<button type="button" class="btn pri" id="camUse">Usar estas medidas</button>`
+    +av.map(a=>`<span class="warn" style="flex-basis:100%">${a}</span>`).join('')
+    +(aod&&aoe?'<span class="mut" style="flex-basis:100%">No atendimento entra a média das duas alturas.</span>':'');
+  qual('medido',true);
+}
+
+/* ---------- levar para o atendimento ---------- */
+const FAIXA={'m-dnpOD':[20,40],'m-dnpOE':[20,40],'m-alt':[8,40]};
+function foraDaFaixa(r){
+  const f=[]; const t=(id,v,n)=>{ if(v==null) return;
+    const [a,b]=FAIXA[id]; if(v<a||v>b) f.push(`${n} deu ${fmt(v)} mm, fora da faixa que o atendimento aceita (${a} a ${b} mm).`); };
+  t('m-dnpOD',r.dnpOD,'DNP OD'); t('m-dnpOE',r.dnpOE,'DNP OE');
+  if(r.altOD!=null&&r.altOE!=null) t('m-alt',(r.altOD+r.altOE)/2,'Altura');
+  return f;
+}
+/* o painel se redesenha a cada campo, então cada valor espera o redesenho do anterior */
+function preencher(lista,fim){
+  let tent=0;
+  const passo=()=>{
+    if(!lista.length) return fim&&fim();
+    const [id,val]=lista[0];
+    const d=document.querySelector('details.prem'); if(d) d.open=true;
+    const i=document.getElementById(id);
+    if(!i){ if(++tent>40) return fim&&fim(); return requestAnimationFrame(passo); }
+    tent=0; lista.shift();
+    i.value=String(val);   /* campo numérico: ponto, não vírgula */
+    i.dispatchEvent(new Event('change',{bubbles:true}));
+    requestAnimationFrame(()=>requestAnimationFrame(passo));
+  };
+  passo();
+}
+function aplicar(){
+  const r=cam.resultado; if(!r) return;
+  const meio=x=>Math.round(x*2)/2;
+  const lista=[['m-dnpOD',meio(r.dnpOD)],['m-dnpOE',meio(r.dnpOE)]];
+  if(r.altOD!=null&&r.altOE!=null) lista.push(['m-alt',meio((r.altOD+r.altOE)/2)]);
+  const copia=lista.map(x=>[x[0],x[1]]);
+  fechar(false);
+  const passo=document.querySelector('.step[data-s="0"]'); passo&&passo.click();
+  setTimeout(()=>preencher(lista,()=>{
+    /* confere o que ficou gravado e repõe o que o redesenho tiver perdido */
+    setTimeout(()=>{
+      const falta=copia.filter(([id,v])=>{ const e=document.getElementById(id);
+        return e&&String(e.value).replace(',','.')!==String(v); });
+      if(falta.length) preencher(falta.map(x=>[x[0],x[1]]));
+    },120);
+  }),100);
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click',ev=>{
+  const h=ev.target.closest('button[data-home="camera"]');
+  if(h){ ev.stopPropagation(); const hm=document.querySelector('#home');
+    cam.doMenu=!!hm&&!hm.hidden; if(hm) hm.hidden=true; abrir(true); return; }
+  const t=ev.target.closest('#cam button'); if(!t) return;
+  ev.stopPropagation();
+  if(t.id==='camClose') fechar();
+  else if(t.id==='camGo') medir();
+  else if(t.id==='camUse') aplicar();
+  else if(t.id==='camMark'){ cam.modo=cam.modo==='marcar'?null:'marcar'; cam.marcas={};
+    t.setAttribute('aria-pressed',String(cam.modo==='marcar')); }
+  else if(t.dataset.f){ [...t.parentElement.children].forEach(b=>b.setAttribute('aria-pressed','false'));
+    t.setAttribute('aria-pressed','true'); }
+},true);
+
+document.addEventListener('pointerdown',ev=>{
+  if(cam.modo!=='marcar'||!cam.base) return;
+  const cv=ev.target.closest('#camC'); if(!cv) return;
+  const r=cv.getBoundingClientRect(), V=cam.vista; if(!V) return;
+  const p={x:((ev.clientX-r.left)*V.dpr-V.ox)/V.k, y:((ev.clientY-r.top)*V.dpr-V.oy)/V.k};
+  const olho=cam.marcas.OD?'OE':'OD';
+  cam.marcas[olho]=G.marcar(cam.base,p,olho);
+  if(cam.marcas.OD&&cam.marcas.OE){ cam.modo=null; const b=document.getElementById('camMark'); b&&b.setAttribute('aria-pressed','false'); }
+},true);
+
+document.addEventListener('keydown',ev=>{ if(ev.key==='Escape'&&$('#cam')&&!$('#cam').hidden) fechar(); });
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',montar); else montar();
 })();
 </script>
 </body>

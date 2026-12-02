@@ -1,0 +1,29 @@
+APLICATIVO SANGER · medida com a câmera
+
+Suba os dois itens juntos, no mesmo endereço:
+
+  APLICATIVO_SANGER.html
+  rastreador/            (9 arquivos, 17 MB)
+
+A medida com a câmera só funciona em HTTPS. Abrindo o arquivo direto do
+tablet, o navegador bloqueia a câmera e o aplicativo avisa; todo o resto
+continua funcionando offline.
+
+Se o aplicativo não achar a pasta rastreador/ ao lado dele, busca os mesmos
+arquivos na internet (jsdelivr). Para funcionar sem rede, a pasta precisa
+estar junto e entrar no cache do service worker do pacote PWA.
+
+Como medir
+1. Menu inicial, "Medida com a câmera".
+2. Cliente com a armação, de frente, olhos na altura da câmera do tablet.
+3. "Olha longe" para DP de longe (fixa um ponto distante logo acima do
+   tablet) ou "Olha a câmera" para DP de perto.
+4. "Marcar base das lentes": toque na borda inferior da lente do OD e
+   depois na do OE. As marcas acompanham a cabeça.
+5. "Medir": quatro segundos. O aplicativo descarta os quadros em que a
+   cabeça saiu de posição e mostra a média com a variação entre leituras.
+6. "Usar estas medidas" leva DNP e altura para a etapa Receita.
+
+A escala vem do diâmetro da íris, 11,7 mm na média da população. É
+estimativa, não medida de pupilômetro. Compare com o pupilômetro nos
+primeiros clientes: se houver diferença constante, corrija no campo Íris.
