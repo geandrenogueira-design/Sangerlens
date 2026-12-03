@@ -974,6 +974,11 @@ dialog::backdrop{-webkit-backdrop-filter:blur(2px)}
 }
 .an-dlg{width:min(96vw,1240px);height:min(92vh,900px)}
 
+/* aviso da câmera ao vivo no simulador */
+#sg-simcam-aviso{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;
+  margin:0;max-width:30ch;text-align:center;font-size:14px;line-height:1.5;color:#dbe7f2;
+  background:#061322e6;border:1px solid #16314d;border-radius:10px;padding:16px 18px}
+
 /* ===========================================================
    BARRA DE FERRAMENTAS · embaixo, ícones com rótulo
    =========================================================== */
@@ -1084,6 +1089,17 @@ body.sg-com-barra #app header .tot{display:none}
   border-radius:50%;background:#fff;transition:transform 180ms cubic-bezier(.22,.72,.24,1)}
 .sg-precochave input:checked+.sgb-pino{background:var(--azul,#1668ba)}
 .sg-precochave input:checked+.sgb-pino::after{transform:translateX(18px)}
+/* simulador aberto: a imagem toma a área inteira do atendimento */
+body.sg-sim.sg-com-barra #app main{
+  grid-template-rows:minmax(0,1fr) 0!important;
+  grid-template-areas:"palco palco" "palco palco"!important}
+body.sg-sim #sg-ficha,body.sg-sim #app #panel{display:none}
+body.sg-sim.sg-com-barra #app #stage{grid-area:palco;grid-row:1/-1;grid-column:1/-1}
+@media (orientation:portrait) and (max-width:1100px){
+  body.sg-sim.sg-com-barra #app main{
+    grid-template-rows:minmax(0,1fr) 0 0!important;
+    grid-template-areas:"palco" "palco" "palco"!important}
+}
 
 /* ===========================================================
    TELA INICIAL · uma ação, os atendimentos de hoje, três atalhos
@@ -6373,7 +6389,7 @@ requestAnimationFrame(loop);
    ===================================================================== */
 const sim={ open:false, tab:'campo', scene:'escritorio', plano:null, add:null, prog:false, lado:false, trat:'ar', div:0.5, escuro:0.7, layers:new Map(), raf:0, bx:null };
 const SIM_TABS=[['campo','Campo de visão'],['trat','Tratamentos'],['foto','Fotossensível'],['polar','Polarizado']];
-const SIM_SCENES=[['escritorio','Escritório'],['rua','Rua'],['praia','Praia']];
+const SIM_SCENES=[['camera','Câmera'],['escritorio','Escritório'],['rua','Rua'],['praia','Praia']];
 const SIM_TXT={
   ar:'Sem ela, a lente reflete luzes e janelas e a imagem perde contraste.',
   risco:'Sem ela, a superfície marca com riscos finos no uso diário.',
@@ -6402,7 +6418,7 @@ function drawPhoto(c,key,w,h){
   const im=SIM_IMG[key]; if(!im){ c.fillStyle='#1b232b'; c.fillRect(0,0,w,h); return; }
   const f=coverFit(im,w,h); c.imageSmoothingEnabled=true; c.imageSmoothingQuality='high'; c.drawImage(im,f.ox,f.oy,im.width*f.k,im.height*f.k);
 }
-const SCENE_FN={ escritorio:(c,w,h)=>drawPhoto(c,'escritorio',w,h), rua:(c,w,h)=>drawPhoto(c,'rua',w,h), praia:(c,w,h)=>drawPhoto(c,'praia',w,h) };
+const SCENE_FN={ escritorio:(c,w,h)=>drawPhoto(c,'escritorio',w,h), rua:(c,w,h)=>drawPhoto(c,'rua',w,h), praia:(c,w,h)=>drawPhoto(c,'praia',w,h), camera:(c,w,h)=>{ const v=window.SGvideo; if(!v||!v.videoWidth){ c.fillStyle='#10161b'; c.fillRect(0,0,w,h); return; } const k=Math.max(w/v.videoWidth,h/v.videoHeight), dw=v.videoWidth*k, dh=v.videoHeight*k; c.imageSmoothingEnabled=true; c.imageSmoothingQuality='high'; c.drawImage(v,(w-dw)/2,(h-dh)/2,dw,dh); } };
 
 /* ---------- camadas da cena: nítida, desfoque médio e desfoque forte ---------- */
 // Desfoque por redução e ampliação em passos de 2 (funciona em qualquer navegador, sem ctx.filter).
@@ -6414,6 +6430,7 @@ function blurScale(src,f){
 }
 function sceneLayers(name,w,h){
   const key=name+'|'+w+'|'+h;
+  if(name==='camera') sim.layers.delete(key);
   let L=sim.layers.get(key);
   if(!L){
     const sharp=mkCv(w,h), c=sharp.getContext('2d');
@@ -6634,7 +6651,7 @@ function simDraw(){
     const y=bx.y+bx.h-18*dpr; pill(c,'Com',X-8*dpr,y,dpr,true); pill(c,'Sem',X+8*dpr,y,dpr,false);
   }
 }
-function simRedraw(){ if(!sim.raf) sim.raf=requestAnimationFrame(simDraw); }
+function simRedraw(){ if(!sim.raf) sim.raf=requestAnimationFrame(simDraw); } window.SGsim=sim; window.SGsimRedraw=simRedraw;
 
 /* ---------- controles ---------- */
 function simCtl(){
@@ -7841,6 +7858,104 @@ if(!montar()){
   const obs=new MutationObserver(()=>{ if(montar()) obs.disconnect(); });
   obs.observe(document.body,{childList:true,subtree:true});
   setTimeout(montar,1000); setTimeout(()=>obs.disconnect(),10000);
+}
+})();
+
+/* =====================================================================
+   SIMULADOR AO VIVO · a loja pela câmera do tablet, vista pela lente.
+   A cena "Câmera" usa o vídeo no lugar das fotos; o resto do simulador
+   (campo, tratamentos, fotossensível, polarizado) continua igual.
+   ===================================================================== */
+(()=>{
+'use strict';
+const FPS=14;
+let fluxo=null, laco=0, ultimo=0, avisado=false;
+
+function video(){
+  let v=document.getElementById('sg-simvid');
+  if(!v){
+    v=document.createElement('video');
+    v.id='sg-simvid'; v.playsInline=true; v.muted=true; v.autoplay=true;
+    v.setAttribute('playsinline',''); v.setAttribute('muted','');
+    v.style.cssText='position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:-10px;top:-10px';
+    document.body.append(v);
+    window.SGvideo=v;
+  }
+  return v;
+}
+function recado(texto){
+  let e=document.getElementById('sg-simcam-aviso');
+  const sim=document.getElementById('sim'); if(!sim) return;
+  if(!texto){ if(e) e.remove(); return; }
+  if(!e){ e=document.createElement('p'); e.id='sg-simcam-aviso'; sim.append(e); }
+  e.textContent=texto;
+}
+async function ligar(){
+  if(fluxo) return true;
+  const v=video();
+  try{
+    fluxo=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},
+      width:{ideal:1280},height:{ideal:720}},audio:false});
+  }catch(e){
+    fluxo=null;
+    recado(location.protocol==='https:'||location.hostname==='localhost'
+      ? 'A câmera foi recusada. Autorize o acesso para este endereço e escolha Câmera de novo.'
+      : 'A câmera ao vivo só funciona na versão hospedada em HTTPS. As outras cenas continuam funcionando.');
+    return false;
+  }
+  v.srcObject=fluxo; try{ await v.play(); }catch(e){}
+  recado(null); avisado=false;
+  return true;
+}
+function desligar(){
+  if(fluxo){ fluxo.getTracks().forEach(t=>t.stop()); fluxo=null; }
+  const v=document.getElementById('sg-simvid'); if(v) v.srcObject=null;
+  cancelAnimationFrame(laco); laco=0; recado(null);
+}
+function rodando(){
+  const s=window.SGsim;
+  return !!(s&&s.open&&s.scene==='camera'&&document.getElementById('sim')&&!document.getElementById('sim').hidden);
+}
+function girar(t){
+  laco=0;
+  if(!rodando()){ desligar(); return; }
+  if(t-ultimo>=1000/FPS){ ultimo=t; if(window.SGsimRedraw) window.SGsimRedraw(); }
+  laco=requestAnimationFrame(girar);
+}
+async function escolheu(cena){
+  if(cena==='camera'){
+    const ok=await ligar();
+    if(!ok) return;
+    if(!laco) laco=requestAnimationFrame(girar);
+  }else{
+    desligar();
+  }
+}
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-sc]');
+  if(b){ setTimeout(()=>escolheu(b.dataset.sc),60); return; }
+  if(ev.target.closest('#simClose,#simBtn')) setTimeout(()=>{ if(!rodando()) desligar(); },120);
+},true);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) desligar(); });
+})();
+
+/* =====================================================================
+   O simulador é o momento de mostrar ao cliente: ele ocupa a área toda
+   do atendimento, não só a faixa da imagem.
+   ===================================================================== */
+(()=>{
+'use strict';
+function olhar(){
+  const sim=document.getElementById('sim'); if(!sim) return false;
+  const marcar=()=>document.body.classList.toggle('sg-sim',!sim.hidden);
+  new MutationObserver(marcar).observe(sim,{attributes:true,attributeFilter:['hidden']});
+  marcar();
+  return true;
+}
+if(!olhar()){
+  const obs=new MutationObserver(()=>{ if(olhar()) obs.disconnect(); });
+  obs.observe(document.body,{childList:true,subtree:true});
+  setTimeout(olhar,1400); setTimeout(()=>obs.disconnect(),9000);
 }
 })();
 
