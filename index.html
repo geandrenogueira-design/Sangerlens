@@ -1214,6 +1214,132 @@ body.sg-sim.sg-com-barra #app #stage{grid-area:palco;min-height:0!important;heig
   .ini-tres{grid-template-columns:1fr}
   #ini-comecar{flex:1 1 100%}
 }
+/* ===========================================================
+   IPHONE · em pé: uma coluna que rola, Continuar sempre à vista
+   =========================================================== */
+@media (max-width:600px) and (orientation:portrait){
+  html,body{overscroll-behavior:none}
+  #sg-barra{height:calc(58px + env(safe-area-inset-bottom));padding:0 4px env(safe-area-inset-bottom)}
+  #sg-barra .sgb-rolo{justify-content:space-around}
+  .sgb-item{min-height:56px;min-width:0;flex:1 1 0;padding:4px 2px;gap:2px}
+  .sgb-item span{display:block;font-size:10px}
+  .sgb-item svg{width:22px;height:22px}
+  body.sg-com-barra #app{height:calc(100dvh - 58px - env(safe-area-inset-bottom))!important;
+    display:block!important;overflow-y:auto!important;overflow-x:hidden!important;
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+
+  body.sg-com-barra #app>header{display:grid!important;grid-template-columns:1fr auto!important;
+    grid-template-areas:"l r" "s s"!important;gap:0!important;padding:6px 10px 0!important}
+  body.sg-com-barra #app>header #modeSeg,body.sg-com-barra #app>header #price25open{display:none!important}
+  body.sg-com-barra #app>header .lead{height:34px!important}
+  body.sg-com-barra #app>header .sg28-logo{height:22px!important}
+  body.sg-com-barra #app>header .right{height:34px!important}
+  body.sg-com-barra #app>header .right button{min-height:34px!important;height:34px!important;padding:0 12px!important;font-size:13px}
+  body.sg-com-barra #app #stepper{height:40px!important;margin:2px -10px 0!important;padding:0 10px;
+    overflow-x:auto;scrollbar-width:none;gap:4px}
+  body.sg-com-barra #app #stepper::-webkit-scrollbar{display:none}
+  body.sg-com-barra #app #stepper .step{flex:0 0 auto;height:38px!important;padding:0 10px!important;font-size:13px}
+
+  body.sg-com-barra #app #rxbar{display:block!important;padding:4px 10px 6px!important}
+  body.sg-com-barra #app #rxbar .rxeye{display:grid!important;grid-template-columns:30px repeat(4,minmax(0,1fr));
+    gap:6px;align-items:end;padding:2px 0!important;border:0!important}
+  body.sg-com-barra #app #rxbar .rxeye+.rxeye{border-top:1px solid #e3ebf2!important;padding-top:6px!important}
+  body.sg-com-barra #app #rxbar .rxeye>b{align-self:end;padding-bottom:10px;font-size:13px}
+  body.sg-com-barra #app #rxbar .field{min-width:0;display:flex;flex-direction:column}
+  body.sg-com-barra #app #rxbar .field label{font-size:10.5px!important;line-height:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.sg-com-barra #app #rxbar .num-in{height:42px!important;min-height:0!important}
+  body.sg-com-barra #app #rxbar .num-in button{display:none!important}
+  body.sg-com-barra #app #rxbar .num-in input{width:100%!important;height:40px!important;font-size:16px!important;padding:0 2px!important;text-align:center}
+
+  body.sg-com-barra #app main{display:flex!important;flex-direction:column;height:auto!important;overflow:visible!important}
+  body.sg-com-barra #app #stage{order:0;flex:0 0 auto}
+  body.sg-com-barra #app #sg-ficha{order:1;flex:0 0 auto}
+  body.sg-com-barra #app #panel{order:2;flex:1 0 auto}
+  body.sg-com-barra #app>header{position:sticky;top:0;z-index:30;background:#fff}
+  body.sg-com-barra #app #stage{height:min(40dvh,330px)!important;min-height:230px}
+  body.sg-com-barra #app #stage #viewBox{top:6px!important;right:6px!important}
+  body.sg-com-barra #app #stage #tools{justify-content:flex-start!important;transform:none!important;width:auto!important;left:6px!important;right:6px!important;bottom:6px!important;top:auto!important;height:auto!important;max-height:96px;overflow-x:auto;white-space:nowrap;flex-wrap:nowrap!important}
+  body.sg-com-barra #app #stage #legend{transform:none!important;width:auto!important;max-width:calc(100% - 12px);top:auto!important;height:auto!important;bottom:104px!important;left:6px!important;font-size:11px}
+  body.sg-com-barra #app #stage #viewBox .seg button{min-height:34px!important;padding:0 10px!important;font-size:12.5px}
+  #sg-ficha{overflow:visible!important;border-right:0}
+  .fi-topo{padding:8px 12px}
+  .fi-grade{grid-template-columns:1fr 1fr}
+  .fi-l{grid-template-columns:1fr;gap:1px;padding:5px 12px}
+  .fi-l span{font-size:10.5px}
+  body.sg-com-barra #app #panel{height:auto!important;overflow:visible!important;display:block!important}
+  body.sg-com-barra #app #panel #body{overflow:visible!important;height:auto!important;padding:12px!important}
+  body.sg-com-barra #app #panel #body h2{font-size:22px}
+  body.sg-com-barra #app #panel>.nav{position:sticky;bottom:0;z-index:5;background:#fff;
+    box-shadow:0 -1px 0 #e3ebf2,0 -8px 16px #0000000d;padding:8px 12px calc(8px + env(safe-area-inset-bottom))!important}
+  body.sg-com-barra #app #panel>.nav .btn{min-height:46px}
+  body.sg-com-barra #app [hidden]{display:none!important}
+  body[data-mode="tabela"].sg-com-barra #app #stage,body[data-mode="tabela"].sg-com-barra #app #sg-ficha,
+  body[data-mode="tabela"].sg-com-barra #app #panel{display:none!important}
+  body[data-mode="tabela"].sg-com-barra #app #tabela{display:block!important;overflow:visible}
+  body[data-mode="tabela"].sg-com-barra #app #rxbar{display:none!important}
+  body[data-mode="tabela"].sg-com-barra #app #stepper{display:none!important}
+}
+
+/* ===========================================================
+   IPHONE · deitado: trilho de ícones à esquerda, topo de uma linha
+   =========================================================== */
+@media (orientation:landscape) and (max-height:500px){
+  #sg-barra{top:0;bottom:0;left:0;right:auto;width:calc(54px + env(safe-area-inset-left));height:auto;
+    flex-direction:column;border-top:0;border-right:1px solid #0e2740;padding:0 0 0 env(safe-area-inset-left)}
+  #sg-barra .sgb-rolo{flex-direction:column;justify-content:space-around;overflow:hidden}
+  .sgb-item{min-height:0;min-width:0;flex:1 1 0;padding:0}
+  .sgb-item span{display:none}
+  .sgb-item svg{width:24px;height:24px}
+  .sgb-item.on{box-shadow:inset 3px 0 var(--azul,#1668ba)}
+  body.sg-com-barra #app{height:100dvh!important;margin-left:calc(54px + env(safe-area-inset-left))}
+  body.sg-com-barra #sg28-portfolio.sg32-port{height:100dvh;margin-left:calc(54px + env(safe-area-inset-left))}
+  body.sg-com-barra .an-dlg{margin-bottom:0;margin-left:calc(54px + env(safe-area-inset-left))}
+  body.sg-com-barra #ini{margin-left:calc(54px + env(safe-area-inset-left));padding-bottom:12px}
+  body.sg-com-barra #med,body.sg-com-barra #home{margin-left:calc(54px + env(safe-area-inset-left))}
+
+  /* cabeçalho de uma linha: logo, passos, Novo */
+  body.sg-com-barra #app>header{display:grid!important;grid-template-columns:auto 1fr auto!important;
+    grid-template-areas:"l s r"!important;align-items:center;gap:8px!important;padding:2px 10px!important}
+  body.sg-com-barra #app>header #modeSeg,body.sg-com-barra #app>header #price25open{display:none!important}
+  body.sg-com-barra #app>header .lead{height:36px!important}
+  body.sg-com-barra #app>header .sg28-logo{height:20px!important}
+  body.sg-com-barra #app>header .right{height:36px!important}
+  body.sg-com-barra #app>header .right button{min-height:32px!important;height:32px!important;padding:0 10px!important;font-size:12.5px}
+  body.sg-com-barra #app #stepper{height:36px!important;margin:0!important;overflow-x:auto;scrollbar-width:none}
+  body.sg-com-barra #app #stepper::-webkit-scrollbar{display:none}
+  body.sg-com-barra #app #stepper .step{height:34px!important;padding:0 6px!important;font-size:12px;gap:4px}
+
+  /* receita: os dois olhos lado a lado, campos de texto sem mais e menos */
+  body.sg-com-barra #app #rxbar{display:grid!important;grid-template-columns:1fr 1fr;padding:0 8px!important}
+  body.sg-com-barra #app #rxbar .rxeye{display:grid!important;grid-template-columns:22px repeat(4,minmax(0,1fr));align-items:end;padding:2px 0!important;gap:4px!important;border:0!important}
+  body.sg-com-barra #app #rxbar .rxeye+.rxeye{border-left:1px solid #e3ebf2!important;padding-left:6px!important}
+  body.sg-com-barra #app #rxbar .field{min-width:0}
+  body.sg-com-barra #app #rxbar .rxeye>b{align-self:end;padding-bottom:8px}
+  body.sg-com-barra #app #rxbar .field label{font-size:9.5px!important;line-height:11px!important;margin:0!important}
+  body.sg-com-barra #app #rxbar .num-in{height:34px!important}
+  body.sg-com-barra #app #rxbar .num-in button{display:none!important}
+  body.sg-com-barra #app #rxbar .num-in input{width:100%!important;height:32px!important;font-size:16px!important;text-align:center;padding:0 2px!important}
+  body.sg-com-barra #app #rxbar .rxeye>b{font-size:12px;padding:0 2px}
+
+  /* palco à esquerda, painel à direita, ficha reduzida a uma faixa */
+  body.sg-com-barra #app main{grid-template-columns:minmax(0,1fr) clamp(220px,34vw,300px)!important;
+    grid-template-rows:minmax(0,1fr) 34px!important;grid-template-areas:"palco painel" "ficha painel"!important}
+  #sg-ficha .fi-grade,#sg-ficha .fi-aviso{display:none!important}
+  #sg-ficha .fi-topo{padding:0 12px!important;height:34px;align-items:center}
+  #sg-ficha .fi-nome{font-size:12.5px}
+  #sg-ficha .fi-preco{font-size:15px!important}
+  body.sg-com-barra #app #stage #viewBox{top:4px!important;right:4px!important}
+  body.sg-com-barra #app #stage #viewBox .seg button{min-height:30px!important;padding:0 8px!important;font-size:12px}
+  body.sg-com-barra #app #stage #tools{transform:none!important;width:auto!important;left:4px!important;right:4px!important;bottom:4px!important;
+    justify-content:flex-start!important;overflow-x:auto;flex-wrap:nowrap!important;white-space:nowrap}
+  body.sg-com-barra #app #stage #tools button{min-height:32px!important;padding:0 10px!important;font-size:12px}
+  body.sg-com-barra #app #stage #legend{display:none!important}
+  body.sg-com-barra #app #panel #body{padding:10px!important}
+  body.sg-com-barra #app #panel #body h2{font-size:19px}
+  body.sg-com-barra #app #panel>.nav{padding:6px 10px!important}
+  body.sg-com-barra #app #panel>.nav .btn{min-height:42px}
+  body[data-mode="tabela"].sg-com-barra #app #rxbar,body[data-mode="tabela"].sg-com-barra #app #stepper{display:none!important}
+}
 </style>
 </head>
 <body>
