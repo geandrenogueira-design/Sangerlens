@@ -822,7 +822,7 @@ button,.chip,.opt,.plan,.step,.seg button,.tgl,label.filebtn,.vx-tile,.card09{to
 dialog::backdrop{-webkit-backdrop-filter:blur(2px)}
 .sg-fechar{-webkit-backdrop-filter:blur(6px)}
 #app{height:100vh;height:100dvh}
-#sim,#med,#home{min-height:100vh;min-height:100dvh}
+#med,#home{min-height:100vh;min-height:100dvh}   /* o simulador é camada do palco, não tela cheia */
 /* a linha inteira da caixa de marcar responde ao toque */
 @media (pointer:coarse){
   label.chk{min-height:44px;align-items:center}
@@ -978,6 +978,11 @@ dialog::backdrop{-webkit-backdrop-filter:blur(2px)}
 #sg-simcam-aviso{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;
   margin:0;max-width:30ch;text-align:center;font-size:14px;line-height:1.5;color:#dbe7f2;
   background:#061322e6;border:1px solid #16314d;border-radius:10px;padding:16px 18px}
+/* Comparar fixo no alto do simulador; o antigo lado a lado sai da fila de baixo */
+#sg-comparar{flex:none;min-height:44px;padding:0 20px;font-weight:700;
+  background:#061322e6;border:1px solid #2a4a6e;color:#eef3f6}
+#sg-comparar[aria-pressed="true"]{background:var(--azul,#1668ba);border-color:var(--azul,#1668ba);color:#fff}
+#simLado{display:none}
 
 /* ===========================================================
    BARRA DE FERRAMENTAS · embaixo, ícones com rótulo
@@ -1091,15 +1096,12 @@ body.sg-com-barra #app header .tot{display:none}
 .sg-precochave input:checked+.sgb-pino::after{transform:translateX(18px)}
 /* simulador aberto: a imagem toma a área inteira do atendimento */
 body.sg-sim.sg-com-barra #app main{
-  grid-template-rows:minmax(0,1fr) 0!important;
-  grid-template-areas:"palco palco" "palco palco"!important}
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  grid-template-areas:"palco"!important;
+  min-height:0;overflow:hidden}
 body.sg-sim #sg-ficha,body.sg-sim #app #panel{display:none}
-body.sg-sim.sg-com-barra #app #stage{grid-area:palco;grid-row:1/-1;grid-column:1/-1}
-@media (orientation:portrait) and (max-width:1100px){
-  body.sg-sim.sg-com-barra #app main{
-    grid-template-rows:minmax(0,1fr) 0 0!important;
-    grid-template-areas:"palco" "palco" "palco"!important}
-}
+body.sg-sim.sg-com-barra #app #stage{grid-area:palco;min-height:0!important;height:100%}
 
 /* ===========================================================
    TELA INICIAL · uma ação, os atendimentos de hoje, três atalhos
@@ -7956,6 +7958,48 @@ if(!olhar()){
   const obs=new MutationObserver(()=>{ if(olhar()) obs.disconnect(); });
   obs.observe(document.body,{childList:true,subtree:true});
   setTimeout(olhar,1400); setTimeout(()=>obs.disconnect(),9000);
+}
+})();
+
+/* =====================================================================
+   COMPARAR · o lado a lado deixa de ser um botão perdido entre as cenas
+   e vira ação fixa no alto do simulador, como no demonstrador que o
+   mercado usa. Ele cuida de entrar no campo de visão antes de dividir.
+   ===================================================================== */
+(()=>{
+'use strict';
+function sincronizar(b){
+  const s=window.SGsim;
+  b.setAttribute('aria-pressed',String(!!(s&&s.lado)));
+  b.textContent=(s&&s.lado)?'Uma lente':'Comparar';
+}
+function montar(){
+  const topo=document.getElementById('simTop'); if(!topo) return false;
+  if(document.getElementById('sg-comparar')) return true;
+  const b=document.createElement('button');
+  b.type='button'; b.id='sg-comparar'; b.className='tgl';
+  b.setAttribute('aria-pressed','false'); b.textContent='Comparar';
+  const fechar=document.getElementById('simClose');
+  if(fechar) topo.insertBefore(b,fechar); else topo.append(b);
+  b.addEventListener('click',ev=>{
+    ev.stopPropagation();
+    const s=window.SGsim; if(!s) return;
+    const bater=()=>{ const l=document.getElementById('simLado'); if(l) l.click();
+                      setTimeout(()=>sincronizar(b),60); };
+    if(s.tab!=='campo'){
+      const aba=document.querySelector('#simTabs [data-sim="campo"]');
+      if(aba){ aba.click(); setTimeout(bater,90); return; }
+    }
+    bater();
+  });
+  document.addEventListener('click',()=>setTimeout(()=>sincronizar(b),80),true);
+  sincronizar(b);
+  return true;
+}
+if(!montar()){
+  const obs=new MutationObserver(()=>{ if(montar()) obs.disconnect(); });
+  obs.observe(document.body,{childList:true,subtree:true});
+  setTimeout(montar,1400); setTimeout(()=>obs.disconnect(),9000);
 }
 })();
 
