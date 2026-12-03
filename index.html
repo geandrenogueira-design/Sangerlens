@@ -1055,8 +1055,8 @@ body.sg-sem-valor .tot b,body.sg-sem-valor .price,body.sg-sem-valor .plan .price
    =========================================================== */
 body.sg-com-barra #app main{
   grid-template-columns:minmax(0,1fr) minmax(300px,clamp(320px,33vw,430px))!important;
-  grid-template-rows:minmax(230px,58%) minmax(0,1fr)!important;
-  grid-template-areas:"palco palco" "ficha painel"!important}
+  grid-template-rows:minmax(0,1fr) clamp(140px,21%,200px)!important;
+  grid-template-areas:"palco painel" "ficha painel"!important}
 body.sg-com-barra #app #stage{grid-area:palco;min-height:0}
 body.sg-com-barra #app #panel{grid-area:painel;min-height:0}
 #sg-ficha{grid-area:ficha;min-width:0;min-height:0;overflow:auto;
@@ -1105,6 +1105,14 @@ body.sg-sim.sg-com-barra #app main{
   min-height:0;overflow:hidden}
 body.sg-sim #sg-ficha,body.sg-sim #app #panel{display:none}
 body.sg-sim.sg-com-barra #app #stage{grid-area:palco;min-height:0!important;height:100%}
+
+/* faixa de baixo reduzida à metade: ficha em duas colunas, painel compacto */
+@media (orientation:landscape),(min-width:1101px){
+  body.sg-com-barra #sg-ficha .fi-grade{grid-template-columns:1fr 1fr}
+  body.sg-com-barra #sg-ficha .fi-topo{padding:6px 14px}
+  body.sg-com-barra #sg-ficha .fi-preco{font-size:17px}
+  body.sg-com-barra #sg-ficha .fi-l{padding:4px 14px;grid-template-columns:42% minmax(0,1fr);border-right:1px solid #13263d}
+  }
 
 /* ===========================================================
    TELA INICIAL · uma ação, os atendimentos de hoje, três atalhos
