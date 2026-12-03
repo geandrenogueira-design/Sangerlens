@@ -983,6 +983,9 @@ dialog::backdrop{-webkit-backdrop-filter:blur(2px)}
   background:#061322e6;border:1px solid #2a4a6e;color:#eef3f6}
 #sg-comparar[aria-pressed="true"]{background:var(--azul,#1668ba);border-color:var(--azul,#1668ba);color:#fff}
 #simLado{display:none}
+/* apresentação: "Fechar" e "Próxima cena" eram azul-escuro sobre preto */
+#vx-dialog .vx-button:not(.vx-primary){color:#eaf1f8;border-color:#ffffff5c}
+#vx-dialog .vx-button:not(.vx-primary):active{background:#ffffff1f}
 
 /* ===========================================================
    BARRA DE FERRAMENTAS · embaixo, ícones com rótulo
@@ -8115,7 +8118,8 @@ function ler(){
     foto:s.foto?'Fotossensível':'Incolor',
     trat:AR[s.ar]||(s.ar?String(s.ar):null),
     azul:s.blue?'Com filtro azul':null,
-    total:o&&o.ok?o.total:null,
+    semLinha:!s.linha,
+    total:(o&&o.ok&&s.linha)?o.total:null,
     aviso:o&&!o.ok?(o.msg||'Combinação indisponível'):null,
     desc:o&&o.ok?o.base:null
   };
@@ -8135,7 +8139,7 @@ function pintar(){
   const oculto=document.body.classList.contains('sg-sem-valor');
   fi.innerHTML=`<header class="fi-topo">
       <b class="fi-nome">${esc([d.plano,d.linha].filter(Boolean).join(' · ')||'Sem linha escolhida')}</b>
-      <span class="fi-preco${oculto?' fi-mudo':''}">${oculto?'• • •':(d.total!=null?'R$ '+brl(d.total):(d.aviso?'Indisponível':'A definir'))}</span>
+      <span class="fi-preco${oculto?' fi-mudo':''}">${oculto?'• • •':(d.total!=null?'R$ '+brl(d.total):(d.semLinha?'A definir':(d.aviso?'Indisponível':'A definir')))}</span>
     </header>
     <div class="fi-grade">
       ${linha('Superfície',d.plano)}
@@ -8169,13 +8173,29 @@ window.SGficha=pintar;
    ===================================================================== */
 (()=>{
 'use strict';
-document.addEventListener('focusin',ev=>{
-  const i=ev.target;
-  if(!(i instanceof HTMLInputElement)) return;
-  if(!i.classList.contains('num')&&!i.classList.contains('txt')) return;
-  if(i.type!=='text') return;
-  setTimeout(()=>{ try{ i.select(); }catch(e){} },0);
+/* todo toque num campo de grau seleciona o valor inteiro: o próximo
+   dígito substitui, em vez de entrar no meio do número antigo. */
+function alvoGrau(e){
+  const i=e.target;
+  if(!(i instanceof HTMLInputElement)) return null;
+  if(!i.classList.contains('num')&&!i.classList.contains('txt')) return null;
+  return i.type==='text'?i:null;
+}
+/* Campo de grau já nasce com 0,00 escrito. Em vez de disputar com o cursor,
+   o campo fica marcado como intocado ao receber o toque: o primeiro caractere
+   digitado limpa o valor antigo e começa do zero. Sem corrida de tempo. */
+const intocado=new WeakSet();
+const marcar=e=>{ const i=alvoGrau(e); if(i) intocado.add(i); };
+document.addEventListener('focusin',marcar,true);
+document.addEventListener('click',marcar,true);
+document.addEventListener('keydown',e=>{
+  const i=alvoGrau(e); if(!i||!intocado.has(i)) return;
+  const k=e.key;
+  if(k==='Tab'||k==='Enter'||k==='Escape'||k.startsWith('Arrow')) return;
+  if(k.length===1){ intocado.delete(i); i.value=''; return; }
+  if(k==='Backspace'||k==='Delete'){ intocado.delete(i); i.value=''; e.preventDefault(); }
 },true);
+document.addEventListener('focusout',e=>{ const i=alvoGrau(e); if(i) intocado.delete(i); },true);
 })();
 
 /* =====================================================================
@@ -8299,13 +8319,21 @@ function comecar(){
   const b=document.querySelector('.homegrid [data-home="atender"]'); if(b) b.click();
   setTimeout(()=>{ const i=document.getElementById('rx-OD-sph'); if(i){ i.focus(); i.select&&i.select(); } salvar(); },320);
 }
-function legado(sel){ const e=document.querySelector(sel); if(e) e.click(); }
+/* os cartões antigos nascem depois desta tela: procura por texto na hora do toque */
+function porTexto(re,escopo){
+  return [...document.querySelectorAll(escopo||'.homein button')].find(b=>re.test(b.textContent||''));
+}
+function legado(sel){
+  if(sel==='texto:biblioteca'){ const b=porTexto(/biblioteca/i); if(b) b.click(); return; }
+  if(sel==='texto:apresentacao'){ const b=porTexto(/apresenta/i); if(b) b.click(); return; }
+  const e=document.querySelector(sel); if(e) e.click();
+}
 
 const MOSTRAR=[
   ['Linhas Sanger','#sg28-open'],
   ['Simular visão','.homegrid [data-home="simular"]'],
-  ['Biblioteca visual','.homegrid button.ini-bib'],
-  ['Apresentação','.ini-apresalvo'],
+  ['Biblioteca visual','texto:biblioteca'],
+  ['Apresentação','texto:apresentacao'],
 ];
 function menuMostrar(ancora){
   let m=document.getElementById('ini-menu');
@@ -8383,7 +8411,7 @@ function montar(){
     if(ac==='mostrar') return menuMostrar(b);
     if(ac==='preco') return legado('.homegrid [data-home="tabela"]');
     if(ac==='foto')  return legado('.homegrid [data-home="medidas"]');
-    if(ac==='apres') return legado('.ini-apresalvo');
+    if(ac==='apres') return legado('texto:apresentacao');
   });
   document.querySelector('#ini-hoje').addEventListener('click',ev=>{
     const b=ev.target.closest('.ih-bt'); if(b) retomar(b.dataset.id);
