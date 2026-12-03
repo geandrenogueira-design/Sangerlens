@@ -1114,6 +1114,31 @@ body.sg-sim.sg-com-barra #app #stage{grid-area:palco;min-height:0!important;heig
   body.sg-com-barra #sg-ficha .fi-l{padding:4px 14px;grid-template-columns:42% minmax(0,1fr);border-right:1px solid #13263d}
   }
 
+/* topo compacto: cabeçalho, passos e receita com 30% menos altura */
+@media (orientation:landscape),(min-width:1101px){
+  body.sg-com-barra #app header{padding-top:4px!important;padding-bottom:0!important;gap:0!important}
+  body.sg-com-barra #app header .lead{min-height:0!important;height:38px!important}
+  body.sg-com-barra #app header .lead button,body.sg-com-barra #app header .right button,
+  body.sg-com-barra #app header .seg button{min-height:34px!important;height:34px!important;padding-top:0!important;padding-bottom:0!important}
+  body.sg-com-barra #app header .seg{height:38px!important}
+  body.sg-com-barra #app header .right{height:38px!important}
+  body.sg-com-barra #app header .sg28-logo{height:24px!important;width:auto}
+  body.sg-com-barra #app #stepper{min-height:0!important;height:34px!important;margin-top:2px!important}
+  body.sg-com-barra #app #stepper .step{min-height:0!important;height:32px!important;padding-top:0!important;padding-bottom:0!important}
+  body.sg-com-barra #app #rxbar{padding-top:2px!important;padding-bottom:2px!important}
+  body.sg-com-barra #app #rxbar .field label{font-size:11px!important;line-height:13px!important;margin-bottom:1px!important}
+  body.sg-com-barra #app #rxbar .num-in{height:38px!important;min-height:0!important}
+  body.sg-com-barra #app #rxbar .num-in input{height:36px!important;font-size:17px!important}
+  body.sg-com-barra #app #rxbar .num-in button{min-height:0!important;height:36px!important}
+}
+@media (orientation:landscape),(min-width:1101px){
+  body.sg-com-barra #app #rxbar .num-in{height:34px!important}
+  body.sg-com-barra #app #rxbar .num-in input,body.sg-com-barra #app #rxbar .num-in button{height:32px!important}
+  body.sg-com-barra #app #rxbar .field label{margin:0!important;line-height:12px!important}
+  body.sg-com-barra #app #rxbar{padding-top:0!important;padding-bottom:0!important}
+  body.sg-com-barra #app #stepper,body.sg-com-barra #app #stepper .step{height:30px!important}
+}
+
 /* ===========================================================
    TELA INICIAL · uma ação, os atendimentos de hoje, três atalhos
    =========================================================== */
