@@ -1397,6 +1397,20 @@ body.sg-com-barra #vx09-launch-row,body.sg-com-barra #vx-context,body.sg-com-bar
   body.sg-com-barra #app #panel>.nav .btn{min-height:42px}
   body[data-mode="tabela"].sg-com-barra #app #rxbar,body[data-mode="tabela"].sg-com-barra #app #stepper{display:none!important}
 }
+/* LIMPEZA DE TEXTO · rótulos-sobrancelha, subtítulos por reflexo, legendas óbvias */
+/* U3: legenda sob cada opção de rotina */
+#panel .chips .chip small{display:none!important}
+/* U17: títulos de seção em caixa de frase, sem espaçamento de sobrancelha */
+#panel h3.sec,#panel h3,.ini-bloco h2,.ini-acao label,#ini h2{text-transform:none!important;letter-spacing:0!important;font-size:inherit}
+#panel h3.sec{font-size:12px!important;font-weight:700!important;color:#4a5f78!important}
+.ini-bloco h2{font-size:14px!important;font-weight:700!important;color:#26405c!important}
+.ini-acao label{font-size:13px!important;font-weight:600!important}
+/* U1: nível acima do nome da lente */
+.an-nivel{display:none!important}
+/* U8: assinatura repetida e atalho que o menu Mostrar já tem */
+.ini-pe{display:none!important}
+/* U4: explicação do óbvio */
+#panel p.hint.sg-hint-indicacao{display:none!important}
 </style>
 </head>
 <body>
@@ -8669,6 +8683,20 @@ if(!montar()){
   obs.observe(document.body,{childList:true,subtree:true});
   setTimeout(montar,1200); setTimeout(()=>obs.disconnect(),9000);
 }
+})();
+
+(()=>{'use strict';
+const CATEGORIAS=new Set(['Infantil','Esportiva','Ocupacional','Condução','Tratamentos']);
+const FRASES=['A indicação sai da adição e da rotina.','As condições aparecem quando houver um total.'];
+function limpar(){
+  const nome=document.getElementById('ini-nome'); if(nome&&nome.placeholder) nome.placeholder='';
+  document.querySelectorAll('#sg28-portfolio small').forEach(s=>{ if(CATEGORIAS.has(s.textContent.trim())) s.style.display='none'; });
+  document.querySelectorAll('#panel p.hint,#panel p.sub').forEach(p=>{ if(FRASES.includes(p.textContent.trim())) p.style.display='none'; });
+  const av=document.querySelector('#sg-ficha .fi-aviso'); if(av) av.style.display='none';
+}
+const mo=new MutationObserver(()=>{ clearTimeout(mo._t); mo._t=setTimeout(limpar,60); });
+mo.observe(document.body,{childList:true,subtree:true});
+limpar();
 })();
 </script>
 </body>
