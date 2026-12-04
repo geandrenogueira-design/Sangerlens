@@ -1151,6 +1151,14 @@ body.sg-sim.sg-com-barra #app #stage{grid-area:palco;min-height:0!important;heig
   .p25head button{min-height:34px!important;height:34px!important}
 }
 
+/* MENOS BOTÕES: o que já tem porta na barra ou no menu Mostrar sai da tela */
+body.sg-com-barra #app>header #modeSeg,
+body.sg-com-barra #app>header #price25open{display:none!important}
+body[data-mode="tabela"].sg-com-barra #app>header #price25open{display:inline-flex!important}
+body.sg-com-barra #app #rxbar .num-in button{display:none!important}
+body.sg-com-barra #app #rxbar .num-in input{width:100%!important;text-align:center}
+body.sg-com-barra .vx09-launch-row,body.sg-com-barra #vx-context{display:none!important}
+
 /* ===========================================================
    TELA INICIAL · uma ação, os atendimentos de hoje, três atalhos
    =========================================================== */
@@ -8381,9 +8389,10 @@ function ferramentas(){
   const barra=t&&t.parentElement; if(!barra) return false;
   if(barra.dataset.tecnicas) return true;
   barra.dataset.tecnicas='1';
+  [...barra.querySelectorAll('button')].forEach(b=>{ if(b.textContent.trim()==='Armações DT') b.setAttribute('data-sg32-advanced',''); });
   TECNICAS.forEach(([rot,id])=>{
     const b=document.createElement('button');
-    b.type='button'; b.className='tgl sg-tec'; b.textContent=rot;
+    b.type='button'; b.className='tgl sg-tec'; b.textContent=rot; b.setAttribute('data-sg32-advanced','');
     b.addEventListener('click',ev=>{ ev.stopPropagation(); if(window.SGdlg) window.SGdlg(id); });
     barra.insertBefore(b,t);
   });
