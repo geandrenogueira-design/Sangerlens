@@ -1422,6 +1422,19 @@ body.sg-com-barra #vx09-launch-row,body.sg-com-barra #vx-context,body.sg-com-bar
 body[data-mode="tabela"] #app>header .stepper{display:none!important}
 #ini:not([hidden]) ~ #sg-ficha{display:none!important}
 .sgb-item span{font-size:10.5px!important}
+/* iPhone: interruptor de preço visível (a regra .sgb-chave span o escondia) */
+.sgb-chave.sg-precochave span,label#sg-preco-chave span{display:inline-block!important}
+/* iPhone paisagem: overlays não passam da barra lateral */
+@media (orientation:landscape) and (max-height:500px){
+ #sg28-portfolio.sg32-port{width:calc(100vw - 54px)!important;max-width:calc(100vw - 54px)!important;box-sizing:border-box}
+ #cam,#sim,.an-dlg{left:calc(54px + env(safe-area-inset-left))!important;width:auto!important;right:0!important}
+ .sg28-close,#newBtn,#brand,#price25open,.step{min-height:40px}
+}
+@media (max-width:600px){
+ #newBtn,#price25open{min-height:40px;align-self:center}
+ #price25open{top:auto!important}
+ .sg-eye button,#eyeSeg button{min-width:44px}
+}
 </style>
 </head>
 <body>
