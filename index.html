@@ -1157,7 +1157,45 @@ body.sg-com-barra #app>header #price25open{display:none!important}
 body[data-mode="tabela"].sg-com-barra #app>header #price25open{display:inline-flex!important}
 body.sg-com-barra #app #rxbar .num-in button{display:none!important}
 body.sg-com-barra #app #rxbar .num-in input{width:100%!important;text-align:center}
-body.sg-com-barra .vx09-launch-row,body.sg-com-barra #vx-context{display:none!important}
+body.sg-com-barra #vx09-launch-row,body.sg-com-barra #vx-context,body.sg-com-barra #app #panel #leit{display:none!important}
+
+/* RECEITA: coluna da direita e faixa da ficha com metade do tamanho */
+@media (orientation:landscape) and (min-width:1101px){
+  body.sg-com-barra #app main{grid-template-columns:minmax(0,1fr) clamp(128px,11vw,142px)!important;
+    grid-template-rows:minmax(0,1fr) clamp(68px,10.5%,76px)!important}
+  body.sg-com-barra #app #panel #body{padding:8px 8px!important}
+  body.sg-com-barra #app #panel #body h2{font-size:15px!important;margin:0 0 4px!important}
+  body.sg-com-barra #app #panel #body .eyebrow,body.sg-com-barra #app #panel #body h3,
+  body.sg-com-barra #app #panel #body label.lbl{font-size:9px!important;letter-spacing:.06em;margin:4px 0 3px!important}
+  body.sg-com-barra #app #panel #body button,body.sg-com-barra #app #panel #body .chip,
+  body.sg-com-barra #app #panel #body .opt{font-size:11.5px!important;line-height:1.15!important;padding:5px 7px!important;min-height:0!important;margin:0 0 4px!important}
+  body.sg-com-barra #app #panel #body button small,body.sg-com-barra #app #panel #body .opt small,
+  body.sg-com-barra #app #panel #body button span+span{font-size:9.5px!important}
+  body.sg-com-barra #app #panel>.nav{padding:6px 8px!important;gap:6px}
+  body.sg-com-barra #app #panel>.nav .btn{min-height:34px!important;font-size:12.5px!important;padding:0 8px!important}
+  #sg-ficha .fi-topo{padding:3px 12px!important;min-height:0!important}
+  #sg-ficha .fi-nome{font-size:12px!important}
+  #sg-ficha .fi-preco{font-size:14px!important}
+  #sg-ficha .fi-l{padding:2px 12px!important;font-size:11px!important;min-height:0!important}
+  #sg-ficha .fi-l span{font-size:10px!important}
+  #sg-ficha .fi-l b,#sg-ficha .fi-l strong{font-size:11.5px!important}
+}
+@media (orientation:landscape) and (min-width:1101px){
+  body.sg-com-barra #app #panel>.nav{flex-direction:column-reverse!important;align-items:stretch!important}
+  body.sg-com-barra #app #panel>.nav .btn{width:100%!important;min-width:0!important}
+  body.sg-com-barra #app #panel #body label.chk{display:grid!important;grid-template-columns:16px minmax(0,1fr);align-items:start;gap:2px 6px;
+    font-size:10.5px!important;line-height:1.2!important;margin:0 0 6px!important;padding:0!important;min-height:0!important;position:static!important}
+  body.sg-com-barra #app #panel #body label.chk b{grid-column:2;font-size:10px!important}
+  body.sg-com-barra #app #panel #body details.prem summary{font-size:10.5px!important;line-height:1.2!important}
+  body.sg-com-barra #app #panel #body input[type=checkbox]{width:16px!important;height:16px!important;margin:0!important;position:static!important}
+}
+@media (orientation:landscape) and (min-width:1101px){
+  body.sg-com-barra #app #panel #body label.chk{height:auto!important;max-height:none!important;overflow:visible!important;transform:none!important;inset:auto!important}
+  body.sg-com-barra #app #panel #body label.chk+label.chk{margin-top:2px!important}
+}
+@media (orientation:landscape) and (min-width:1101px){
+  body.sg-com-barra #app #panel #body>*{flex-shrink:0!important}
+}
 
 /* ===========================================================
    TELA INICIAL · uma ação, os atendimentos de hoje, três atalhos
