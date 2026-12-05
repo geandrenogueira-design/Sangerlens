@@ -1442,6 +1442,20 @@ body[data-mode="tabela"] #app>header .stepper{display:none!important}
  body.sg-com-barra #panel .hero p{font-size:10.5px!important;line-height:1.3}
  body.sg-com-barra #panel h2{font-size:13px!important}
  body.sg-com-barra #panel .hint,body.sg-com-barra #panel .fine{font-size:10px!important;line-height:1.3}
+ /* nada estoura a largura do painel; texto quebra por palavra inteira */
+ body.sg-com-barra #panel,body.sg-com-barra #panel #body{min-width:0;max-width:100%;overflow-x:hidden}
+ body.sg-com-barra #panel #body *{min-width:0;box-sizing:border-box;overflow-wrap:break-word;word-break:normal;hyphens:manual}
+ body.sg-com-barra #panel #body button,body.sg-com-barra #panel #body label,body.sg-com-barra #panel #body .sbox,body.sg-com-barra #panel #body .plan{max-width:100%}
+ body.sg-com-barra #panel .sbox{padding:8px 8px!important}
+ body.sg-com-barra #panel .sbox h3{font-size:11px!important;line-height:1.25;margin:0 0 6px!important;white-space:normal}
+ /* Passo 3 Material: cabeçalho do cartão em duas linhas, selo "Indicado" sob o nome */
+ body.sg-com-barra #panel .opt .head{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:2px 6px;min-width:0}
+ body.sg-com-barra #panel .opt .head .t{flex:1 1 100%;white-space:normal}
+ body.sg-com-barra #panel .opt .head .p{flex:0 1 auto;max-width:100%;white-space:normal;letter-spacing:0!important}
+ body.sg-com-barra #panel .opt .bars{grid-template-columns:auto minmax(0,1fr) auto!important;gap:4px 5px!important;width:100%}
+ body.sg-com-barra #panel .opt .bars .e{font-size:10.5px!important}
+ body.sg-com-barra #panel .opt .bars .v{min-width:0!important;font-size:10.5px!important;white-space:nowrap}
+ body.sg-com-barra #panel .opt .bars .bw{min-width:6px}
 }
 /* Grau por seletor (lógica do Olhar): o campo de texto fica oculto, o seletor manda */
 .num-in:has(select.rxsel){display:block!important}
@@ -1455,18 +1469,58 @@ body[data-mode="tabela"] #app>header .stepper{display:none!important}
  body.sg-com-barra #panel .plan .sub,body.sg-com-barra #panel .plan .why,body.sg-com-barra #panel .plan small{font-size:10px!important;line-height:1.3}
  body.sg-com-barra #panel .plan .price{font-size:12px!important}
  body.sg-com-barra #panel .plan .row{font-size:10.5px!important;padding:4px 5px!important}
+ /* Passo 5 Plano: cada parte do cartão em sua própria linha (antes colavam: "parResina") */
+ body.sg-com-barra #panel .plan{text-align:left;overflow:hidden}
+ body.sg-com-barra #panel .plan>*{display:block!important;width:100%;max-width:100%;white-space:normal!important;margin-left:0!important;float:none!important;position:static!important}
+ body.sg-com-barra #panel .plan .t{display:flex!important;flex-wrap:wrap;align-items:center;gap:3px 6px}
+ body.sg-com-barra #panel .plan .badge{display:inline-block!important;width:auto!important;font-size:9.5px!important;padding:1px 6px!important}
+ body.sg-com-barra #panel .plan .sub,body.sg-com-barra #panel .plan .why{margin:3px 0 0!important;line-height:1.3!important;font-size:10px!important}
+ body.sg-com-barra #panel .plan .price{margin:4px 0 0!important;font-size:12px!important;line-height:1.25!important}
+ body.sg-com-barra #panel .plan .price small{display:inline!important;font-size:10px!important}
+ body.sg-com-barra #panel .plan.off .price{font-size:11px!important;font-weight:600}
+ body.sg-com-barra #panel .plans{max-width:100%;overflow:visible!important}
 }
 @media (orientation:landscape) and (min-width:1101px){
  body.sg-com-barra #panel .mfields,body.sg-com-barra #panel .mfields.two{grid-template-columns:minmax(0,1fr)!important;display:grid!important;gap:4px!important}
  body.sg-com-barra #panel .mfields .txt{height:30px!important;min-width:0!important;width:100%!important;font-size:14px!important}
  body.sg-com-barra #panel #sg-preco-chave{display:flex!important;align-items:center;gap:6px;padding:5px 6px!important;font-size:10.5px!important;line-height:1.2;min-height:0!important;height:auto!important;white-space:normal}
- body.sg-com-barra #panel #sg-preco-chave .sgb-pino{flex:0 0 auto;transform:scale(.8);transform-origin:left center;margin-right:-6px}
+ body.sg-com-barra #panel #sg-preco-chave .sgb-pino{flex:0 0 auto;transform:scale(.7);transform-origin:left center;margin-right:-14px}
+ body.sg-com-barra #panel #sg-preco-chave span:last-child{flex:1 1 0;min-width:0;white-space:normal}
+ /* Passo 6 Resumo: campos, caixas, adicionais e botões dentro da largura */
+ body.sg-com-barra #panel .mfields .field,body.sg-com-barra #panel .mfields.two .field{width:100%!important;min-width:0!important;flex:1 1 auto!important}
+ body.sg-com-barra #panel .field label{white-space:normal!important;font-size:11px!important;line-height:1.2;margin-bottom:2px}
+ body.sg-com-barra #panel .mfields .txt,body.sg-com-barra #panel .field input.txt{padding:0 6px!important;font-size:13px!important;text-overflow:ellipsis}
+ body.sg-com-barra #panel .chk{flex-wrap:wrap;align-items:flex-start!important;gap:2px 6px!important;min-height:0!important;padding:4px 0;font-size:11px!important;line-height:1.25}
+ body.sg-com-barra #panel .chk b{margin-left:30px!important;font-size:10.5px!important;flex:0 1 auto;max-width:calc(100% - 30px);white-space:normal!important}
+ body.sg-com-barra #panel .eyerow .num{white-space:normal;font-size:11.5px!important}
+ body.sg-com-barra #panel .eyerow .sub{font-size:10px!important;line-height:1.3}
+ body.sg-com-barra #panel .review11{padding:6px 7px!important}
+ body.sg-com-barra #panel .review11 p,body.sg-com-barra #panel .review11 strong,body.sg-com-barra #panel .sbox p{font-size:10.5px!important;line-height:1.3!important;white-space:normal}
+ body.sg-com-barra #panel .actions{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:5px}
+ body.sg-com-barra #panel .actions .btn,body.sg-com-barra #panel .vx09-launch{width:100%;white-space:normal;font-size:12px!important;padding:6px 6px!important;line-height:1.2}
+ body.sg-com-barra #panel #vx09-launch-row{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:5px}
+ body.sg-com-barra #panel #vx-context span{min-width:0;white-space:normal}
+ body.sg-com-barra #panel details.prem summary{font-size:11px;white-space:normal}
+ body.sg-com-barra #panel details.prem li{font-size:10px!important;line-height:1.3}
 }
 
 /* Armações antigas eliminadas: só o catálogo Armações DT */
 #tools .fmenu,#frameBtn,#frameList{display:none!important}
 /* Estúdio: a vista muda só pelo movimento dos dedos (sem botões Frontal, Lateral, Superior, Oblíqua) */
 .dt21views{display:none!important}
+
+/* iPhone paisagem: as seis etapas cabem na faixa sem cortar "Receita" nem "Resumo" */
+@media (orientation:landscape) and (max-height:480px){
+ #stepper{overflow-x:hidden!important}
+ #stepper .step{min-width:0!important;padding:0 2px!important;gap:3px!important;font-size:11px!important;white-space:nowrap}
+ #stepper .step .n,#stepper .step>span:first-child{flex:0 0 auto;transform:scale(.82);margin-right:-3px}
+}
+/* Botão "Editar preços": texto centrado na caixa (ficava colado no topo no iPhone paisagem) */
+#price25open.p25entry{display:inline-flex!important;align-items:center;justify-content:center;line-height:1.1!important;padding-top:0!important;padding-bottom:0!important}
+/* Avisos: título em cima, texto embaixo (a coluna dupla quebrava letra por letra) */
+body.sg-com-barra #panel .note{display:block!important;padding:6px 7px!important;font-size:10.5px!important;line-height:1.35!important;overflow-wrap:anywhere}
+body.sg-com-barra #panel .note b{display:block!important;min-width:0!important;margin-bottom:2px;font-size:11px!important}
+body.sg-com-barra #panel .note span{display:block}
 </style>
 </head>
 <body>
