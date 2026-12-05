@@ -1462,6 +1462,9 @@ body[data-mode="tabela"] #app>header .stepper{display:none!important}
  body.sg-com-barra #panel #sg-preco-chave{display:flex!important;align-items:center;gap:6px;padding:5px 6px!important;font-size:10.5px!important;line-height:1.2;min-height:0!important;height:auto!important;white-space:normal}
  body.sg-com-barra #panel #sg-preco-chave .sgb-pino{flex:0 0 auto;transform:scale(.8);transform-origin:left center;margin-right:-6px}
 }
+
+/* Armações antigas eliminadas: só o catálogo Armações DT */
+#tools .fmenu,#frameBtn,#frameList{display:none!important}
 </style>
 </head>
 <body>
@@ -8503,8 +8506,8 @@ function ferramentas(){
   const barra=t&&t.parentElement; if(!barra) return false;
   if(barra.dataset.tecnicas) return true;
   barra.dataset.tecnicas='1';
-  // Armações (seletor e catálogo DT) ficam na barra principal, fora do menu Ferramentas
-  [...barra.querySelectorAll('.fmenu,#frameBtn,button')].forEach(b=>{ if(b.matches('.fmenu,#frameBtn')||b.textContent.trim()==='Armações DT') b.removeAttribute('data-sg32-advanced'); });
+  // Só o catálogo Armações DT fica na barra principal; as armações antigas saíram
+  [...barra.querySelectorAll('button')].forEach(b=>{ if(b.textContent.trim()==='Armações DT') b.removeAttribute('data-sg32-advanced'); });
   TECNICAS.forEach(([rot,id])=>{
     const b=document.createElement('button');
     b.type='button'; b.className='tgl sg-tec'; b.textContent=rot; b.setAttribute('data-sg32-advanced','');
@@ -8770,6 +8773,7 @@ function grau(){
 setInterval(grau,400);
 function limpar(){
   grau();
+  document.querySelectorAll('dialog button').forEach(b=>{ if(['Tamanho aparente','Física ótica','Física óptica'].includes(b.textContent.trim())) b.style.display='none'; });
   const nome=document.getElementById('ini-nome'); if(nome&&nome.placeholder) nome.placeholder='';
   document.querySelectorAll('#sg28-portfolio small').forEach(s=>{ if(CATEGORIAS.has(s.textContent.trim())) s.style.display='none'; });
   document.querySelectorAll('#panel p.hint,#panel p.sub').forEach(p=>{ if(FRASES.includes(p.textContent.trim())) p.style.display='none'; });
