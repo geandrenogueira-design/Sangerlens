@@ -8367,11 +8367,10 @@ window.SGicones={"house": "<path d=\"M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-
 'use strict';
 const IC=window.SGicones; if(!IC) return;
 const ITENS=[
- {i:'house',          r:'Início',   ac:'inicio'},
- {i:'clipboard-text', r:'Receita',  ac:'home:atender'},
- {i:'user-focus',     r:'Medidas',  ac:'home:camera'},
- {i:'eye',            r:'Mostrar',  ac:'menu'},
- {i:'table',          r:'Preços',   ac:'home:tabela'},
+ {i:'house',          r:'Início',      ac:'inicio'},
+ {i:'clipboard-text', r:'Atendimento', ac:'home:atender'},
+ {i:'eye',            r:'Catálogo',    ac:'menu'},
+ {i:'table',          r:'Preços',      ac:'home:tabela'},
 ];
 const svg=n=>`<svg viewBox="0 0 256 256" aria-hidden="true" focusable="false">${IC[n]||''}</svg>`;
 
@@ -8677,14 +8676,15 @@ function porTexto(re,escopo){
 }
 function legado(sel){
   if(sel==='texto:biblioteca'){ const b=porTexto(/biblioteca/i); if(b) b.click(); return; }
+  if(sel==='texto:armacoes'){ const b=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='Armações DT'); if(b) b.click(); return; }
   if(sel==='texto:apresentacao'){ const b=porTexto(/apresenta/i); if(b) b.click(); return; }
   const e=document.querySelector(sel); if(e) e.click();
 }
 
 const MOSTRAR=[
   ['Linhas Sanger','#sg28-open'],
-  ['Simular visão','.homegrid [data-home="simular"]'],
   ['Biblioteca visual','texto:biblioteca'],
+  ['Armações','texto:armacoes'],
   ['Apresentação','texto:apresentacao'],
 ];
 function menuMostrar(ancora){
@@ -8734,11 +8734,6 @@ function montar(){
       <h2>Atendimentos de hoje</h2>
       <ul id="ini-hoje"></ul>
     </section>
-    <nav class="ini-tres" aria-label="Outras ações">
-      <button type="button" data-ac="mostrar">Mostrar ao cliente</button>
-      <button type="button" data-ac="preco">Consultar preço</button>
-      <button type="button" data-ac="foto">Medir pela foto</button>
-    </nav>
     <footer class="ini-pe">
       <button type="button" data-ac="apres">Apresentação Sanger</button>
       <span>SANGER / OPTICAL INTELLIGENCE</span>
@@ -8847,6 +8842,38 @@ function limpar(){
   document.querySelectorAll('#panel p.hint,#panel p.sub').forEach(p=>{ if(FRASES.includes(p.textContent.trim())) p.style.display='none'; });
   const av=document.querySelector('#sg-ficha .fi-aviso'); if(av) av.style.display='none';
 }
+function passoAtual(){ const e=document.querySelector('.step[aria-current="step"]'); return e?+e.dataset.s:-1; }
+function extras(){
+  const corpo=document.getElementById('body'); if(!corpo) return;
+  const p=passoAtual();
+  /* Medidas por foto vive na Receita; o botão antigo da barra saiu */
+  if(p===0 && !document.getElementById('sg-foto-rx')){
+    const b=document.createElement('button'); b.type='button'; b.id='sg-foto-rx'; b.className='btn';
+    b.textContent='Medir pela foto';
+    b.addEventListener('click',()=>{ const m=document.querySelector('.homegrid [data-home="camera"]'); if(m) m.click(); });
+    corpo.appendChild(b);
+  }
+  if(p!==0){ const x=document.getElementById('sg-foto-rx'); if(x) x.remove(); }
+  /* Armações entra no passo Material */
+  if(p===3 && !document.getElementById('sg-arm-mat')){
+    const b=document.createElement('button'); b.type='button'; b.id='sg-arm-mat'; b.className='btn';
+    b.textContent='Armações';
+    b.addEventListener('click',()=>{ const d=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='Armações DT'); if(d) d.click(); });
+    corpo.appendChild(b);
+  }
+  if(p!==3){ const x=document.getElementById('sg-arm-mat'); if(x) x.remove(); }
+  /* pós-venda no Resumo */
+  if(p===5 && !document.getElementById('sg-posvenda')){
+    const n=document.createElement('p'); n.id='sg-posvenda'; n.className='note';
+    n.textContent='Pós-venda: falar com o cliente em até 48 horas.';
+    corpo.appendChild(n);
+  }
+  if(p!==5){ const x=document.getElementById('sg-posvenda'); if(x) x.remove(); }
+  /* Continuar só libera com a linha escolhida */
+  const nx=document.getElementById('next'), st=window.SGestado&&window.SGestado();
+  if(nx&&st){ const trava=(p===1&&!st.linha); if(nx.disabled!==trava) nx.disabled=trava; }
+}
+setInterval(extras,400);
 const mo=new MutationObserver(()=>{ clearTimeout(mo._t); mo._t=setTimeout(limpar,60); });
 mo.observe(document.body,{childList:true,subtree:true});
 limpar();
