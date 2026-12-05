@@ -8562,7 +8562,7 @@ function ferramentas(){
   if(barra.dataset.tecnicas) return true;
   barra.dataset.tecnicas='1';
   // Só o catálogo Armações DT fica na barra principal; as armações antigas saíram
-  [...barra.querySelectorAll('button')].forEach(b=>{ if(b.textContent.trim()==='Armações DT') b.removeAttribute('data-sg32-advanced'); });
+  [...barra.querySelectorAll('button')].forEach(b=>{ if(['Armações DT','Estúdio'].includes(b.textContent.trim())) b.removeAttribute('data-sg32-advanced'); });
   TECNICAS.forEach(([rot,id])=>{
     const b=document.createElement('button');
     b.type='button'; b.className='tgl sg-tec'; b.textContent=rot; b.setAttribute('data-sg32-advanced','');
@@ -8676,7 +8676,7 @@ function porTexto(re,escopo){
 }
 function legado(sel){
   if(sel==='texto:biblioteca'){ const b=porTexto(/biblioteca/i); if(b) b.click(); return; }
-  if(sel==='texto:armacoes'){ const b=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='Armações DT'); if(b) b.click(); return; }
+  if(sel==='texto:armacoes'){ const b=document.getElementById('studio17'); if(b) b.click(); return; }
   if(sel==='texto:apresentacao'){ const b=porTexto(/apresenta/i); if(b) b.click(); return; }
   const e=document.querySelector(sel); if(e) e.click();
 }
@@ -8858,7 +8858,7 @@ function extras(){
   if(p===3 && !document.getElementById('sg-arm-mat')){
     const b=document.createElement('button'); b.type='button'; b.id='sg-arm-mat'; b.className='btn';
     b.textContent='Armações';
-    b.addEventListener('click',()=>{ const d=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='Armações DT'); if(d) d.click(); });
+    b.addEventListener('click',()=>{ const d=document.getElementById('studio17'); if(d) d.click(); });
     corpo.appendChild(b);
   }
   if(p!==3){ const x=document.getElementById('sg-arm-mat'); if(x) x.remove(); }
@@ -8874,6 +8874,40 @@ function extras(){
   if(nx&&st){ const trava=(p===1&&!st.linha); if(nx.disabled!==trava) nx.disabled=trava; }
 }
 setInterval(extras,400);
+/* Estúdio: a armação aparece na própria tela, sobre o palco, com a receita do paciente */
+(()=>{
+  const dlg=()=>document.getElementById('dt19');
+  function ajustar(){
+    const d=dlg(), st=document.getElementById('stage'); if(!d||!st||!d.open) return;
+    const r=st.getBoundingClientRect(), z=(p,v)=>d.style.setProperty(p,v,'important');
+    z('position','fixed'); z('margin','0'); z('left',r.left+'px'); z('top',r.top+'px');
+    z('width',r.width+'px'); z('height',r.height+'px'); z('max-width','none'); z('max-height','none'); z('z-index','30');
+  }
+  function abrir(){
+    const d=dlg(), sel=document.getElementById('dt19select'); if(!d||!sel) return;
+    if(d.open){ d.close(); return; }
+    d.show(); ajustar();
+    sel.dispatchEvent(new Event('change',{bubbles:true}));   /* recarrega com a receita atual */
+    const b=document.getElementById('studio17'); if(b) b.setAttribute('aria-pressed','true');
+  }
+  document.addEventListener('click',ev=>{
+    const b=ev.target.closest('#studio17'); if(!b) return;
+    ev.stopImmediatePropagation(); ev.preventDefault(); abrir();
+  },true);
+  document.addEventListener('close',ev=>{
+    if(ev.target&&ev.target.id==='dt19'){ const b=document.getElementById('studio17'); if(b) b.setAttribute('aria-pressed','false'); }
+  },true);
+  addEventListener('resize',ajustar);
+  setInterval(ajustar,500);
+  /* a receita mudou com o estúdio aberto: recarrega a armação */
+  let t=null;
+  document.addEventListener('change',ev=>{
+    const d=dlg(); if(!d||!d.open||!ev.target.matches||!ev.target.matches('input[data-e][data-k],select.rxsel')) return;
+    clearTimeout(t); t=setTimeout(()=>{ const sel=document.getElementById('dt19select'); if(sel) sel.dispatchEvent(new Event('change',{bubbles:true})); },500);
+  });
+  /* o botão Armações DT sai: o Estúdio é a única porta */
+  setInterval(()=>{ document.querySelectorAll('#tools button').forEach(b=>{ if(b.textContent.trim()==='Armações DT') b.style.display='none'; }); },400);
+})();
 /* sem zoom de pinça: ele escondia os botões de saída e não havia como voltar */
 (()=>{
   const vp=document.querySelector('meta[name="viewport"]');
