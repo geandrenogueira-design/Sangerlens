@@ -8555,7 +8555,7 @@ document.addEventListener('focusout',e=>{ const i=alvoGrau(e); if(i) intocado.de
    ===================================================================== */
 (()=>{
 'use strict';
-const TECNICAS=[['Propagação da luz','ray24']];
+const TECNICAS=[];
 function ferramentas(){
   const t=document.getElementById('sg32-tools-toggle');
   const barra=t&&t.parentElement; if(!barra) return false;
@@ -8837,6 +8837,10 @@ function limpar(){
   grau();
   document.querySelectorAll('#dt21panel button').forEach(b=>{ if(/^Macro/.test(b.textContent.trim())) b.style.display='none'; });
   document.querySelectorAll('dialog button').forEach(b=>{ if(['Tamanho aparente','Física ótica','Física óptica'].includes(b.textContent.trim())) b.style.display='none'; });
+  /* módulo Propagação da luz eliminado: o botão do estúdio e o próprio diálogo saem */
+  document.querySelectorAll('#dt19 .dt19bar button').forEach(b=>{ if(b.textContent.trim()==='Traçado de raios') b.remove(); });
+  const r24=document.getElementById('ray24'); if(r24) r24.remove();
+  document.querySelectorAll('.sg-tec').forEach(b=>b.remove());
   const nome=document.getElementById('ini-nome'); if(nome&&nome.placeholder) nome.placeholder='';
   document.querySelectorAll('#sg28-portfolio small').forEach(s=>{ if(CATEGORIAS.has(s.textContent.trim())) s.style.display='none'; });
   document.querySelectorAll('#panel p.hint,#panel p.sub').forEach(p=>{ if(FRASES.includes(p.textContent.trim())) p.style.display='none'; });
