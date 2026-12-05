@@ -8874,6 +8874,14 @@ function extras(){
   if(nx&&st){ const trava=(p===1&&!st.linha); if(nx.disabled!==trava) nx.disabled=trava; }
 }
 setInterval(extras,400);
+/* sem zoom de pinça: ele escondia os botões de saída e não havia como voltar */
+(()=>{
+  const vp=document.querySelector('meta[name="viewport"]');
+  if(vp) vp.setAttribute('content','width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover');
+  ['gesturestart','gesturechange','gestureend'].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault(),{passive:false}));
+  document.addEventListener('touchmove',ev=>{ if(ev.touches.length>1) ev.preventDefault(); },{passive:false});
+  document.addEventListener('keydown',ev=>{ if(ev.key==='Escape'){ const w=document.querySelector('#sim.v12wide'); if(w){ const b=document.querySelector('.v12bar button'); if(b) b.click(); } } });
+})();
 const mo=new MutationObserver(()=>{ clearTimeout(mo._t); mo._t=setTimeout(limpar,60); });
 mo.observe(document.body,{childList:true,subtree:true});
 limpar();
