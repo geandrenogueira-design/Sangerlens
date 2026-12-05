@@ -1546,6 +1546,13 @@ body.sg-com-barra #panel .note span{display:block}
 #dt19 .dt19bar #dt21toggle[aria-pressed=true]{background:#1668ba!important;color:#fff!important}
 #dt19 .dt20cards{width:min(74%,760px)!important;bottom:26px!important}
 #dt19 .dt20cards button{font-size:10px!important;padding:5px 3px!important}
+
+/* grau só na etapa Receita; fora dela, e no estúdio, some */
+body:not([data-sg-passo="0"]) #rxbar,body.sg-estudio-aberto #rxbar{height:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;overflow:hidden!important;visibility:hidden!important}
+/* botões do estúdio menores */
+#dt19 .dt19bar button{min-height:30px!important;padding:2px 10px!important;font-size:12px!important}
+#dt19 .dt20cards{width:min(72%,760px)!important;gap:4px!important;bottom:22px!important}
+#dt19 .dt20cards button{font-size:9.5px!important;padding:3px 2px!important}
 </style>
 </head>
 <body>
@@ -8853,7 +8860,7 @@ function quadros(){
     if(!d.getElementById('sg-limpa')){
       const s=d.createElement('style'); s.id='sg-limpa'; s.textContent='.views{display:none!important}'
         +(f.parentElement&&f.parentElement.id==='dt19'
-          ?'html,body{height:100%;overflow:hidden}header{display:none!important}main{display:block!important;position:relative;height:100vh!important;min-height:0!important}#stage{width:100%!important;height:100%!important;min-height:0!important}#status{top:8px!important;bottom:auto!important;left:8px!important}aside{position:absolute!important;right:8px;top:54px;width:220px!important;max-height:calc(100% - 62px);overflow:auto;background:rgba(255,255,255,.9)!important;border-radius:8px;padding:10px!important;font-size:12px;box-shadow:0 2px 10px rgba(6,19,34,.18)}aside h2{font-size:17px!important;margin:2px 0 6px!important}aside small{font-size:10px!important}'
+          ?'html,body{height:100%;overflow:hidden}header{display:none!important}main{display:block!important;position:relative;height:100vh!important;min-height:0!important}#stage{width:100%!important;height:100%!important;min-height:0!important}#status{top:8px!important;bottom:auto!important;left:8px!important}aside{position:absolute!important;right:8px;top:54px;width:220px!important;max-height:calc(100% - 62px);overflow:auto;background:rgba(255,255,255,.9)!important;border-radius:8px;padding:10px!important;font-size:12px;box-shadow:0 2px 10px rgba(6,19,34,.18)}aside h2{font-size:17px!important;margin:2px 0 6px!important}aside>small{display:none!important}'
           :'');
       d.head.appendChild(s);
     }
@@ -8867,6 +8874,9 @@ function limpar(){
   document.querySelectorAll('dialog button').forEach(b=>{ if(['Tamanho aparente','Física ótica','Física óptica'].includes(b.textContent.trim())) b.style.display='none'; });
   /* módulo Propagação da luz eliminado: o botão do estúdio e o próprio diálogo saem */
   document.querySelectorAll('#dt19 .dt19bar button').forEach(b=>{ if(b.textContent.trim()==='Traçado de raios') b.remove(); });
+  document.querySelectorAll('#dt19 .dt20cards span,#dt19 .dt20cards button').forEach(e=>{
+    e.childNodes.forEach(n=>{ if(n.nodeType===3&&/^\s*DT-\d+\s*·\s*/.test(n.nodeValue)) n.nodeValue=n.nodeValue.replace(/^\s*DT-\d+\s*·\s*/,''); });
+  });
   const r24=document.getElementById('ray24'); if(r24) r24.remove();
   document.querySelectorAll('.sg-tec').forEach(b=>b.remove());
   const nome=document.getElementById('ini-nome'); if(nome&&nome.placeholder) nome.placeholder='';
@@ -8876,6 +8886,8 @@ function limpar(){
 }
 function passoAtual(){ const e=document.querySelector('.step[aria-current="step"]'); return e?+e.dataset.s:-1; }
 function extras(){
+  document.body.dataset.sgPasso=String(passoAtual());
+  const d19=document.getElementById('dt19'); document.body.classList.toggle('sg-estudio-aberto',!!(d19&&d19.open));
   const corpo=document.getElementById('body'); if(!corpo) return;
   const p=passoAtual();
   /* Medidas por foto vive na Receita; o botão antigo da barra saiu */
@@ -8913,7 +8925,10 @@ setInterval(extras,400);
     const d=dlg(), st=document.getElementById('stage'); if(!d||!st||!d.open) return;
     const r0=st.getBoundingClientRect(), fi=document.getElementById('sg-ficha');
     const fb=fi&&fi.offsetParent?fi.getBoundingClientRect().bottom:r0.bottom;
-    const r={left:r0.left,top:r0.top,width:r0.width,height:Math.max(r0.height,fb-r0.top)};
+    const st2=document.getElementById('stepper'), bar=document.getElementById('sg-barra');
+    const topo=st2?st2.getBoundingClientRect().bottom+4:r0.top;
+    const base=bar&&bar.getBoundingClientRect().top>0&&bar.getBoundingClientRect().top<innerHeight*1.1&&bar.getBoundingClientRect().width>innerWidth*0.5?bar.getBoundingClientRect().top-4:Math.max(fb,r0.bottom);
+    const r={left:6,top:topo,width:innerWidth-12,height:Math.max(r0.height,base-topo)};
     const z=(p,v)=>d.style.setProperty(p,v,'important');
     z('position','fixed'); z('margin','0'); z('left',r.left+'px'); z('top',r.top+'px');
     z('width',r.width+'px'); z('height',r.height+'px'); z('max-width','none'); z('max-height','none'); z('z-index','30');
