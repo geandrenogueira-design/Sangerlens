@@ -5504,7 +5504,7 @@ const tLabel=(line,f,ar)=>{
 };
 
 
-const STEPS=['Receita','Linha','Material','Proteção','Plano','Resumo'];
+const STEPS=['Receita','Linha','Proteção','Material','Plano','Resumo'];
 const RX0=()=>({sph:0,cyl:0,axis:0,add:0});
 const store={ get(k){ try{ return localStorage.getItem(k)||''; }catch{ return ''; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch{} } };
 const state={
@@ -6380,7 +6380,7 @@ function panelHtml(){
       ${notesHtml(an.notes.filter(n=>n.h==='Adição'))}
       <div class="opts">${CONFIG.linhas.map((l,i)=>optHtml('linha',{id:l.id,nome:l.nome,desc:l.curto},l.id===linha,i+1,`<span class="p rec">${l.id===an.auto?'Indicada pela receita':''}</span>`)).join('')}</div>`;
   }
-  if(s===2){
+  if(s===3){
     if(LIST_MODE.has(linha)){
       const o=d.ops.find(x=>x.idx===idx)||{idx,nome:getMat(idx).nome};
       return `<h2>Material</h2><p class="hint">Nesta linha o material vem junto com o desenho. Escolha o desenho na etapa Plano. A espessura abaixo é do material indicado para o seu M.</p>
@@ -6392,7 +6392,7 @@ function panelHtml(){
       <div class="opts one">${matCards(d.ops,true)}</div>
       <p class="fine">Espessuras estimadas por um modelo simplificado. As premissas estão no resumo.</p>`;
   }
-  if(s===3){
+  if(s===2){
     const dirige=an.notes.filter(n=>n.h==='Dirige');
     return `<h2>Proteção</h2><p class="hint">Antirreflexo é a indicação mínima. Para reduzir o valor, troque o plano ou o índice, não o tratamento.</p>
       <p class="fine" style="margin-top:8px">Todo antirreflexo Sanger tem quatro camadas: ${CONFIG.camadasAR.map(c=>`${c[1]} (${c[2]})`).join(', ')}. Veja cada uma em Simular visão, Tratamentos.</p>
@@ -6527,12 +6527,12 @@ function syncChrome(){
     }); }
   $('#back').disabled=state.step===0;
   $('#next').hidden=state.step===STEPS.length-1;
-  { const mat=state.step===2;   // palco limpo: cada informação aparece só na etapa em que é usada
+  { const mat=state.step===3;   // palco limpo: cada informação aparece só na etapa em que é usada
     if(!mat&&state.eye!=='AO') state.eye='AO';
     $('#eyeSeg').hidden=!mat;
     for(const e of eyes) $('#rd'+e).hidden=!(mat||state.cmp);
     updateDim(); applyAR();
-    const tg=$('#arTag'); if(tg) tg.hidden=state.step!==3; }
+    const tg=$('#arTag'); if(tg) tg.hidden=state.step!==2; }
   fitCamera(); simSync();
 }
 
@@ -6609,7 +6609,7 @@ document.addEventListener('click',ev=>{
   if(!ev.target.closest('.fmenu')){ const l=$('#frameList'); if(!l.hidden){ l.hidden=true; $('#frameBtn').setAttribute('aria-expanded','false'); } }
   const t=ev.target.closest('button'); if(!t) return;
   if(t.dataset.mode){ setMode(t.dataset.mode); return; }
-  if(t.dataset.eye){ state.eye=t.dataset.eye; syncChrome(); if(state.step===2) renderPanel(); return; }
+  if(t.dataset.eye){ state.eye=t.dataset.eye; syncChrome(); if(state.step===3) renderPanel(); return; }
   if(t.id==='frameBtn'){ const l=$('#frameList'); l.hidden=!l.hidden; t.setAttribute('aria-expanded',String(!l.hidden)); return; }
   if(t.dataset.frame){ applyFrame(t.dataset.frame); if(!lockedView()&&state.frameOnly){ state.frameOnly=false; for(const e of eyes) lens[e].g.visible=true; } $('#frameList').hidden=true; $('#frameBtn').setAttribute('aria-expanded','false'); syncChrome(); return; }
   if(t.id==='geoBtn'){ openGeo(); return; }
@@ -7263,7 +7263,7 @@ const grid=document.querySelector('.homegrid');const hero=document.createElement
 for(const [k,i] of Object.entries({atender:19,simular:26,medidas:4,tabela:21,resumo:9})){const b=grid.querySelector(`[data-home="${k}"]`);b.style.setProperty('--vx-photo',`url("${assets[i]}")`)}const extra=document.createElement('button');extra.type='button';extra.style.setProperty('--vx-photo',`url("${assets[17]}")`);extra.innerHTML='<b>Biblioteca visual</b><span>Linhas, tratamentos e experiências Sanger.</span>';extra.onclick=()=>gallery('Marca');grid.append(extra);
 const b=grid.querySelector('[data-home="atender"]');b.querySelector('b').textContent='Atendimento rápido';const consult=document.createElement('button');consult.type='button';consult.className='vx-button';consult.id='vx-entry';consult.textContent='Atendimento consultivo';consult.onclick=profile;hero.append(consult);
 // Contextual artwork, outside original panel controls. No mutation of catalog or optics.
-function context(){const panel=$v('body');if(!panel||panel.querySelector('#vx-context'))return;let g='Marca',i=4;const step=state.step;if(step===0){g='Rotina';i=routines.find(x=>x[0]===state.rotina)?.[1]??5}else if(step===1){g='Rotina';const map={one:5,pro:9,office:10,duo:6,sun:15,active:14,junior:12};i=map[SEL.linha]??5;if(!groups[g].includes(i)){g='Marca';i=9}}else if(step===2){g='Tecnologias';i=21}else if(step===3){g='Tecnologias';i=SEL.foto?22:24}else if(step===4||step===5){const ids={orange:31,green:32,yellow:33,red:34,black:35};if(ids[SEL.plano]!=null){g='Progressivas';i=ids[SEL.plano]}else{g='Marca';i=4}}const a=document.createElement('button');a.type='button';a.id='vx-context';const im=document.createElement('img');im.src=assets[i];im.alt='';const t=document.createElement('span');t.textContent=titles[i];const sub=document.createElement('small');sub.textContent='Abrir demonstração visual';t.append(sub);a.append(im,t);a.onclick=()=>{ $v('vx-prev').textContent='Anterior';gallery(g,i)};panel.prepend(a)}
+function context(){const panel=$v('body');if(!panel||panel.querySelector('#vx-context'))return;let g='Marca',i=4;const step=state.step;if(step===0){g='Rotina';i=routines.find(x=>x[0]===state.rotina)?.[1]??5}else if(step===1){g='Rotina';const map={one:5,pro:9,office:10,duo:6,sun:15,active:14,junior:12};i=map[SEL.linha]??5;if(!groups[g].includes(i)){g='Marca';i=9}}else if(step===3){g='Tecnologias';i=21}else if(step===2){g='Tecnologias';i=SEL.foto?22:24}else if(step===4||step===5){const ids={orange:31,green:32,yellow:33,red:34,black:35};if(ids[SEL.plano]!=null){g='Progressivas';i=ids[SEL.plano]}else{g='Marca';i=4}}const a=document.createElement('button');a.type='button';a.id='vx-context';const im=document.createElement('img');im.src=assets[i];im.alt='';const t=document.createElement('span');t.textContent=titles[i];const sub=document.createElement('small');sub.textContent='Abrir demonstração visual';t.append(sub);a.append(im,t);a.onclick=()=>{ $v('vx-prev').textContent='Anterior';gallery(g,i)};panel.prepend(a)}
 new MutationObserver(context).observe($v('body'),{childList:true});context();
 // Add a neutral-ish office scene as an optional new scene using original renderer; keep legacy scenes and their data unchanged.
 const newScenes=[['vxoffice','Escritório Sanger',26],['vxhome','Sala Sanger',2]];
