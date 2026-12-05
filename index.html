@@ -8503,7 +8503,8 @@ function ferramentas(){
   const barra=t&&t.parentElement; if(!barra) return false;
   if(barra.dataset.tecnicas) return true;
   barra.dataset.tecnicas='1';
-  [...barra.querySelectorAll('button')].forEach(b=>{ if(b.textContent.trim()==='Armações DT') b.setAttribute('data-sg32-advanced',''); });
+  // Armações (seletor e catálogo DT) ficam na barra principal, fora do menu Ferramentas
+  [...barra.querySelectorAll('.fmenu,#frameBtn,button')].forEach(b=>{ if(b.matches('.fmenu,#frameBtn')||b.textContent.trim()==='Armações DT') b.removeAttribute('data-sg32-advanced'); });
   TECNICAS.forEach(([rot,id])=>{
     const b=document.createElement('button');
     b.type='button'; b.className='tgl sg-tec'; b.textContent=rot; b.setAttribute('data-sg32-advanced','');
