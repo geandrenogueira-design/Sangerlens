@@ -1465,6 +1465,8 @@ body[data-mode="tabela"] #app>header .stepper{display:none!important}
 
 /* Armações antigas eliminadas: só o catálogo Armações DT */
 #tools .fmenu,#frameBtn,#frameList{display:none!important}
+/* Estúdio: a vista muda só pelo movimento dos dedos (sem botões Frontal, Lateral, Superior, Oblíqua) */
+.dt21views{display:none!important}
 </style>
 </head>
 <body>
@@ -8770,9 +8772,21 @@ function grau(){
     }
   });
 }
-setInterval(grau,400);
+function quadros(){
+  document.querySelectorAll('iframe').forEach(f=>{
+    let d; try{ d=f.contentDocument; }catch(e){ return; }
+    if(!d||!d.head||!d.body) return;
+    if(!d.getElementById('sg-limpa')){
+      const s=d.createElement('style'); s.id='sg-limpa'; s.textContent='.views{display:none!important}';
+      d.head.appendChild(s);
+    }
+    d.querySelectorAll('button').forEach(b=>{ if(/^Macro/.test(b.textContent.trim())) b.style.display='none'; });
+  });
+}
+setInterval(()=>{ grau(); quadros(); },400);
 function limpar(){
   grau();
+  document.querySelectorAll('#dt21panel button').forEach(b=>{ if(/^Macro/.test(b.textContent.trim())) b.style.display='none'; });
   document.querySelectorAll('dialog button').forEach(b=>{ if(['Tamanho aparente','Física ótica','Física óptica'].includes(b.textContent.trim())) b.style.display='none'; });
   const nome=document.getElementById('ini-nome'); if(nome&&nome.placeholder) nome.placeholder='';
   document.querySelectorAll('#sg28-portfolio small').forEach(s=>{ if(CATEGORIAS.has(s.textContent.trim())) s.style.display='none'; });
