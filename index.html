@@ -1558,6 +1558,14 @@ body:not([data-sg-passo="0"]) #rxbar,body.sg-estudio-aberto #rxbar{height:0!impo
 #simTabs{display:flex;overflow-x:auto;max-width:100%}
 #simTabs button{flex:0 0 auto}
 #sim .seg button{min-width:44px;min-height:44px}
+
+#sim .v12bar button[data-v12="wide"]{display:none!important}
+#sg-ampla{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 10px}
+#sg-aviso{flex-basis:100%;text-align:center;color:#dbe7f2;font-size:13px;line-height:1.4;background:#0b1522;padding:6px 12px;border-radius:8px}
+#sg-aviso p{margin:0}
+#sg-aviso .sg-av-bt{appearance:none;border:0;background:none;color:#8fc2f5;text-decoration:underline;font:inherit;min-height:32px;padding:0 6px}
+#sg-aviso .sg-av-det{margin-top:4px;text-align:left;font-size:12px;color:#c5d6e6}
+#sg-aviso .sg-av-det[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -6783,7 +6791,7 @@ requestAnimationFrame(loop);
    ===================================================================== */
 const sim={ open:false, tab:'campo', scene:'escritorio', plano:null, add:null, prog:false, lado:false, trat:'ar', div:0.5, escuro:0.7, layers:new Map(), raf:0, bx:null };
 const SIM_TABS=[['campo','Campo de visão'],['trat','Tratamentos'],['foto','Fotossensível'],['polar','Polarizado']];
-const SIM_SCENES=[['camera','Câmera'],['escritorio','Escritório'],['rua','Rua'],['praia','Praia']];
+const SIM_SCENES=[['escritorio','Escritório'],['rua','Rua'],['praia','Praia'],['camera','Câmera']];
 const SIM_TXT={
   ar:'Sem ela, a lente reflete luzes e janelas e a imagem perde contraste.',
   risco:'Sem ela, a superfície marca com riscos finos no uso diário.',
@@ -7024,7 +7032,7 @@ function simDraw(){
   if(lado){
     const hw=Math.floor(W/2), pair=simPair();
     pair.forEach((p,i)=>{ const rc={x:i*hw,y:0,w:hw,h:H}; drawWindow(c,rc,{x:rc.x+hw*0.03,y:top,w:hw*0.94,h:ah},scene,dpr,fxCampo(p)); });
-    c.fillStyle='rgba(255,255,255,.9)'; c.fillRect(hw-dpr,0,2*dpr,H);
+    c.fillStyle='rgba(255,255,255,.9)'; c.fillRect(hw-dpr,top,2*dpr,ah);
     $('#simCap').style.bottom=($('#simCtl').offsetHeight+22)+'px';
     $('#simCap').innerHTML=pair.map(p=>{ const v=simPrice(p); return `<span>${planoNome(p)}${v!=null?` · ${brl(v)} o par`:''}</span>`; }).join('');
     $('#simCap').hidden=false; sim.bx=null; return;
@@ -7056,7 +7064,7 @@ function simCtl(){
   if(sim.tab==='campo'){
     const pg=simProg(), add=simAdd(), pro=SEL&&SEL.linha==='pro';
     h+=seg(simPlanos().map(p=>[p,CONFIG.planos[p].nome]),simPlano(),'sp');
-    if(pg) h+=`<label class="simgrp">Adição <input type="range" min="0.75" max="3.5" step="0.25" value="${add}" data-sr="add" aria-label="Adição simulada"><b class="num" id="simAddV">${sg(add)}</b></label>`;
+    if(pg) h+=`<label class="simgrp">Adição${Math.max(...eyes.map(e=>normRx(state.rx[e]).add))>0?'':' (exemplo)'} <input type="range" min="0.75" max="3.5" step="0.25" value="${add}" data-sr="add" aria-label="Adição simulada"><b class="num" id="simAddV">${sg(add)}</b></label>`;
     if(!pro) h+=`<button type="button" class="tgl" id="simProgBtn" aria-pressed="${sim.prog}">Ver como progressiva</button>`;
     h+=`<button type="button" class="tgl" id="simLado" aria-pressed="${sim.lado}">Lado a lado</button>`;
     note=pg?'Simulação ilustrativa do campo nítido da progressiva. Mais adição estreita o corredor no modelo ilustrativo. Os parâmetros são do catálogo anterior e não representam desempenho homologado das novas linhas.':'Simulação ilustrativa da nitidez na periferia da lente de visão simples.';
@@ -8925,6 +8933,37 @@ function extras(){
   if(nx&&st){ const trava=(p===1&&!st.linha); if(nx.disabled!==trava) nx.disabled=trava; }
 }
 setInterval(extras,400);
+/* aviso único do simulador: frase curta visível, texto completo atrás de Detalhes */
+setInterval(()=>{
+  const ctl=document.getElementById('simCtl'); if(!ctl) return;
+  const velhos=[...ctl.querySelectorAll('.simnote,.v12notice')];
+  let av=document.getElementById('sg-aviso');
+  if(velhos.length){
+    const det=velhos.map(n=>n.textContent.trim()).filter(Boolean);
+    velhos.forEach(n=>n.style.display='none');
+    if(!av){
+      av=document.createElement('div'); av.id='sg-aviso';
+      av.innerHTML='<p class="sg-av-curto">Imagem ilustrativa. Não mede acuidade nem prevê o resultado individual. <button type="button" class="sg-av-bt" aria-expanded="false">Detalhes</button></p><div class="sg-av-det" hidden></div>';
+      av.querySelector('button').addEventListener('click',e=>{ const d=av.querySelector('.sg-av-det'); d.hidden=!d.hidden; e.target.setAttribute('aria-expanded',String(!d.hidden)); e.stopPropagation(); });
+      ctl.append(av);
+    }
+    av.querySelector('.sg-av-det').innerHTML=det.map(x=>'<p>'+x.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</p>').join('');
+  } else if(av && !ctl.contains(av)) av.remove();
+  /* Tela ampla: botão de ícone no topo, junto de Lente 3D */
+  const topo=document.getElementById('simTop'), orig=ctl.querySelector('.v12bar button[data-v12="wide"]');
+  let am=document.getElementById('sg-ampla');
+  if(topo&&!am){
+    am=document.createElement('button'); am.type='button'; am.id='sg-ampla'; am.className='tgl';
+    am.innerHTML='<svg viewBox="0 0 256 256" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M216,48V96a8,8,0,0,1-16,0V67.31l-42.34,42.35a8,8,0,0,1-11.32-11.32L188.69,56H160a8,8,0,0,1,0-16h48A8,8,0,0,1,216,48ZM98.34,146.34,56,188.69V160a8,8,0,0,0-16,0v48a8,8,0,0,0,8,8H96a8,8,0,0,0,0-16H67.31l42.35-42.34a8,8,0,0,0-11.32-11.32Z"/></svg>';
+    am.addEventListener('click',ev=>{ ev.stopPropagation(); const o=document.querySelector('#simCtl .v12bar button[data-v12="wide"]'); if(o) o.click(); });
+    const f=document.getElementById('simClose'); topo.insertBefore(am,f||null);
+  }
+  if(am){ const on=!!document.querySelector('#sim.v12wide'); am.setAttribute('aria-label',on?'Sair da tela ampla':'Tela ampla'); am.title=am.getAttribute('aria-label'); am.setAttribute('aria-pressed',String(on)); }
+  /* comparar progressivas: só Esquerda e Direita mandam */
+  const s=window.SGsim, st=window.SGestado&&window.SGestado();
+  const prog=s&&((st&&st.linha==='pro')||s.prog);
+  ctl.querySelectorAll('.seg').forEach(g=>{ if(g.querySelector('[data-sp]')) g.style.display=(s&&s.lado&&prog&&s.tab==='campo')?'none':''; });
+},300);
 setInterval(()=>{
   const o=document.getElementById('v12int'); if(o&&o.textContent.trim()==='0%') o.textContent='Sem efeito';
   const c=document.getElementById('sg-comparar'), s=window.SGsim;
