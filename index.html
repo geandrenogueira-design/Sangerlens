@@ -1553,6 +1553,11 @@ body:not([data-sg-passo="0"]) #rxbar,body.sg-estudio-aberto #rxbar{height:0!impo
 #dt19 .dt19bar button{min-height:30px!important;padding:2px 10px!important;font-size:12px!important}
 #dt19 .dt20cards{width:min(72%,760px)!important;gap:4px!important;bottom:22px!important}
 #dt19 .dt20cards button{font-size:9.5px!important;padding:3px 2px!important}
+
+#sg-comparar[hidden]{display:none!important}
+#simTabs{display:flex;overflow-x:auto;max-width:100%}
+#simTabs button{flex:0 0 auto}
+#sim .seg button{min-width:44px;min-height:44px}
 </style>
 </head>
 <body>
@@ -8358,7 +8363,9 @@ if(!olhar()){
 function sincronizar(b){
   const s=window.SGsim;
   b.setAttribute('aria-pressed',String(!!(s&&s.lado)));
-  b.textContent=(s&&s.lado)?'Uma lente':'Comparar';
+  b.textContent=(s&&s.lado)?'Sair da comparação':'Comparar';
+  /* a divisão por lado só existe na aba Campo de visão; nas outras o botão não faz nada */
+  b.hidden=!!(s&&s.tab&&s.tab!=='campo');
 }
 function montar(){
   const topo=document.getElementById('simTop'); if(!topo) return false;
@@ -8918,6 +8925,11 @@ function extras(){
   if(nx&&st){ const trava=(p===1&&!st.linha); if(nx.disabled!==trava) nx.disabled=trava; }
 }
 setInterval(extras,400);
+setInterval(()=>{
+  const o=document.getElementById('v12int'); if(o&&o.textContent.trim()==='0%') o.textContent='Sem efeito';
+  const c=document.getElementById('sg-comparar'), s=window.SGsim;
+  if(c&&s&&s.tab) c.hidden=(s.tab!=='campo');
+},300);
 /* Estúdio: a armação aparece na própria tela, sobre o palco, com a receita do paciente */
 (()=>{
   const dlg=()=>document.getElementById('dt19');
