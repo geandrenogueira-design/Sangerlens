@@ -7354,19 +7354,43 @@ function btn(label,action,pressed){const b=document.createElement('button');b.ty
 function wide(on){v.wide=on;root.classList.toggle('v12wide',on);sim.layers.clear();simCtl();simRedraw();}
 // Keep source geometry and price functions unchanged; arbitrary comparison only for progressive demonstration.
 simPair=function(){return simProg()&&sim.lado?[v.left,v.right]:originalPair();};
-fxCampo=function(p){const base=originalFx(p);return (c,b,L,r,q)=>{if(v.strength>0){c.save();c.globalAlpha=v.strength;base(c,b,L,r,q);c.restore();}if(v.focus!=='all'&&v.strength>0){const mask=mkCv(r.w,r.h), m=mask.getContext('2d');const y=(b.y-r.y)+b.h*({far:.23,mid:.5,near:.78}[v.focus]);const g=m.createLinearGradient(0,y-b.h*.36,0,y+b.h*.36);g.addColorStop(0,'rgba(0,0,0,0.70)');g.addColorStop(.42,'rgba(0,0,0,0)');g.addColorStop(.58,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,0.70)');m.fillStyle=g;m.fillRect(0,0,r.w,r.h);m.globalCompositeOperation='source-in';m.drawImage(L.mid,0,0);c.save();c.globalAlpha=v.strength;c.drawImage(mask,r.x,r.y);c.restore();}};};
-function sgZonas(c,b){
+fxCampo=function(p){const base=originalFx(p);return (c,b,L,r,q)=>{if(v.strength>0){c.save();c.globalAlpha=v.strength;base(c,b,L,r,q);c.restore();}if(v.focus!=='all'&&v.strength>0){const mask=mkCv(r.w,r.h), m=mask.getContext('2d');const y=(b.y-r.y)+b.h*sgFoco(v.focus,q);const g=m.createLinearGradient(0,y-b.h*.36,0,y+b.h*.36);g.addColorStop(0,'rgba(0,0,0,0.70)');g.addColorStop(.42,'rgba(0,0,0,0)');g.addColorStop(.58,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,0.70)');m.fillStyle=g;m.fillRect(0,0,r.w,r.h);m.globalCompositeOperation='source-in';m.drawImage(L.mid,0,0);c.save();c.globalAlpha=v.strength;c.drawImage(mask,r.x,r.y);c.restore();}};};
+/* Zonas da lente por linha. Posições em fração da altura (0 = topo), calculadas com a geometria do modelo:
+   cruz de montagem = pupila (altura de montagem; sem medida, centro da lente);
+   início do perto = 0,75 do corredor (CONFIG.prog.Lc) abaixo da pupila, onde o modelo alarga o campo de perto.
+   Ocupacional: sem zona de longe; alcance do plano (Room até 3 m, Near até 1,5 m) conforme o texto da linha.
+   Bifocal: segmento reto; o catálogo não traz a altura do segmento, a posição (SG_SEG mm abaixo da cruz) é ilustrativa. */
+const SG_SEG=3;
+function sgZonas2(q,p){
+  const lin=simLinha(), H=q.H, dy=decentr('OD').dy, Lc=CONFIG.prog.Lc;
+  const fy=mm=>Math.min(.9,Math.max(.1,(H/2-mm)/H));
+  const f1=fy(dy), f2=fy(dy-0.75*Lc);
+  if(lin==='pro') return {cortes:[f1,f2],nomes:[['Longe',f1/2],['Intermediário',(f1+f2)/2],['Perto',(f2+1)/2]]};
+  if(lin==='office'){
+    if(p==='essencial') return {cortes:[],nomes:[['Só perto',.5]]};
+    return {cortes:[f2],nomes:[[p==='digital'?'Até 3 m':'Até 1,5 m',f2/2],['Perto',(f2+1)/2]]};
+  }
+  if(lin==='duo'){ const s=fy(dy-SG_SEG); return {cortes:[s],nomes:[['Longe',s/2],['Perto',(s+1)/2]]}; }
+  return null;
+}
+function sgFoco(foco,q){
+  const z=simLinha()==='pro'?sgZonas2(q,null):null;
+  if(!z) return ({far:.23,mid:.5,near:.78}[foco]);
+  const [f1,f2]=z.cortes; return {far:f1/2,mid:(f1+f2)/2,near:(f2+1)/2}[foco];
+}
+function sgZonas(c,b,q,p){
+  const z=sgZonas2(q,p); if(!z) return;
   const u=Math.max(1,b.h/260);
   c.save();
   c.setLineDash([10*u,7*u]); c.lineWidth=1.6*u; c.strokeStyle='rgba(255,255,255,.92)';
   c.shadowColor='rgba(0,0,0,.55)'; c.shadowBlur=3*u;
-  for(const f of [0.365,0.64]){ const y=b.y+b.h*f; c.beginPath(); c.moveTo(b.x,y); c.lineTo(b.x+b.w,y); c.stroke(); }
+  for(const f of z.cortes){ const y=b.y+b.h*f; c.beginPath(); c.moveTo(b.x,y); c.lineTo(b.x+b.w,y); c.stroke(); }
   c.setLineDash([]); c.shadowBlur=4*u; c.fillStyle='#fff'; c.textAlign='center'; c.textBaseline='middle';
   c.font='600 '+Math.round(12*u)+'px Lato,Arial,sans-serif';
-  [['Longe',0.18],['Intermediário',0.5],['Perto',0.82]].forEach(([n,f])=>c.fillText(n,b.x+b.w/2,b.y+b.h*f));
+  z.nomes.forEach(([n,f])=>c.fillText(n,b.x+b.w/2,b.y+b.h*f));
   c.restore();
 }
-{const _f12=fxCampo;fxCampo=function(p){const f=_f12(p);return (c,b,L,r,q)=>{f(c,b,L,r,q);sgZonas(c,b);};};}
+{const _f12=fxCampo;fxCampo=function(p){const f=_f12(p);return (c,b,L,r,q)=>{f(c,b,L,r,q);sgZonas(c,b,q,p);};};}
 
 simCtl=function(){originalCtl();const bar=document.createElement('div');bar.className='v12bar';bar.append(btn(v.wide?'Sair da tela ampla':'Tela ampla','wide',v.wide));if(sim.tab==='campo'){for(const [id,n] of [['all','Campo completo'],['far','Longe'],['mid','Intermediário'],['near','Perto']])bar.append(btn(n,'focus:'+id,v.focus===id));const l=document.createElement('label');l.textContent='Intensidade ';const r=document.createElement('input');r.type='range';r.min=0;r.max=100;r.value=Math.round(v.strength*100);r.dataset.v12range='1';r.setAttribute('aria-label','Intensidade do efeito ilustrativo');const out=document.createElement('span');out.id='v12int';out.textContent=r.value+'%';l.append(r,out);bar.append(l);if(simProg()&&sim.lado){for(const side of ['left','right']){const label=document.createElement('label');label.textContent=side==='left'?'Esquerda':'Direita';const select=document.createElement('select');select.dataset.v12side=side;select.setAttribute('aria-label','Progressiva '+label.textContent);for(const p of beltIds){const o=document.createElement('option');o.value=p;o.textContent=CONFIG.planos[p].nome;o.selected=v[side]===p;select.append(o);}label.append(select);bar.append(label);}}}const note=document.createElement('p');note.className='v12notice';note.textContent='Demonstração qualitativa. Foco por região e intensidade são recursos didáticos, não medidas de acuidade nem previsões individuais. As diferenças entre as linhas usam o modelo ilustrativo anterior, sem equivalência óptica homologada.';ctl.prepend(bar);ctl.append(note);};
 root.addEventListener('click',e=>{const b=e.target.closest('[data-v12]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const a=b.dataset.v12;if(a==='wide'){wide(!v.wide);return;}if(a.startsWith('focus:'))v.focus=a.split(':')[1];simCtl();simRedraw();},true);
