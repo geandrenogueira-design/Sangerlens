@@ -9151,6 +9151,39 @@ setInterval(()=>{
   document.addEventListener('contextmenu',ev=>{ if(ev.target.closest('#brand')) ev.preventDefault(); });
   document.addEventListener('keydown',ev=>{ if(ev.key==='Escape'&&body.classList.contains('sg-cliente')&&!document.querySelector('#sim.v12wide')) alternar(); });
 })();
+
+/* simulador enxuto: cenas viram um botão que troca de cena; os cinco níveis saem (o passo Plano escolhe o nível) */
+(()=>{
+  const CAM='<svg viewBox="0 0 256 256" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.66-3.56L100.28,48h55.43l13.63,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z"/></svg>';
+  function enxugar(){
+    const ctl=document.getElementById('simCtl'); if(!ctl) return;
+    ctl.querySelectorAll('.seg').forEach(g=>{
+      const bs=[...g.querySelectorAll('button')];
+      if(bs.some(b=>/^SILVER/.test(b.textContent.trim()))) g.style.display='none';
+    });
+    const sc=[...ctl.querySelectorAll('.seg')].find(g=>g.querySelector('[data-sc]'));
+    if(!sc){ document.getElementById('sg-cenas')?.remove(); return; }
+    sc.style.display='none';
+    const bs=[...sc.querySelectorAll('[data-sc]')], atual=bs.find(b=>b.getAttribute('aria-pressed')==='true')||bs[0];
+    let w=document.getElementById('sg-cenas');
+    if(!w){
+      w=document.createElement('div'); w.id='sg-cenas'; w.className='seg';
+      w.innerHTML='<button type="button" id="sg-cena" aria-label="Trocar de cena"></button><button type="button" id="sg-cena-cam" aria-label="Câmera">'+CAM+'</button>';
+      w.querySelector('#sg-cena').addEventListener('click',()=>{
+        const l=[...document.querySelectorAll('#simCtl [data-sc]')], ordem=l.filter(b=>b.dataset.sc!=='camera');
+        const cur=l.find(b=>b.getAttribute('aria-pressed')==='true'); const i=ordem.indexOf(cur);
+        const prox=ordem[(i+1)%ordem.length]; if(prox) prox.click();
+      });
+      w.querySelector('#sg-cena-cam').addEventListener('click',()=>{ const c=document.querySelector('#simCtl [data-sc="camera"]'); if(c) c.click(); });
+    }
+    if(w.nextSibling!==sc) sc.before(w);
+    const nome=atual?atual.textContent.trim():'';
+    const b1=w.querySelector('#sg-cena'); if(b1.textContent!==nome) b1.textContent=nome;
+    const cam=atual&&atual.dataset.sc==='camera';
+    b1.setAttribute('aria-pressed',String(!cam)); w.querySelector('#sg-cena-cam').setAttribute('aria-pressed',String(!!cam));
+  }
+  setInterval(enxugar,300);
+})();
 const mo=new MutationObserver(()=>{ clearTimeout(mo._t); mo._t=setTimeout(limpar,60); });
 mo.observe(document.body,{childList:true,subtree:true});
 limpar();
