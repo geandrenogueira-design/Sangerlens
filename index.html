@@ -1572,6 +1572,26 @@ body:not([data-sg-passo="0"]) #rxbar,body.sg-estudio-aberto #rxbar{height:0!impo
 #sg-info.sg-info-painel{float:right;margin:-6px 0 0 8px;background:transparent;border:0;color:#5b6b7b;box-shadow:none}
 #sg-info-pop{position:fixed;z-index:99999;background:#0b1522;color:#dbe7f2;font-size:13px;line-height:1.45;padding:12px 14px;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.35);max-height:70vh;overflow:auto}
 #sg-info-pop p{margin:0 0 8px}#sg-info-pop p:last-child{margin:0}
+
+/* faixa de ficha fora: o resumo fica no passo Resumo */
+#sg-ficha{display:none!important}
+/* Modo Cliente: tablet virado para o cliente, só a lente e as escolhas */
+body.sg-cliente #sg-barra{display:none!important}
+body.sg-cliente.sg-com-barra #app{height:100dvh!important}
+body.sg-cliente #newBtn{display:none!important}
+body.sg-cliente header{grid-template-columns:auto minmax(0,1fr) auto!important;grid-template-areas:"l s r"!important;grid-template-rows:auto!important;gap:0 14px!important;padding:4px 16px!important;min-height:0!important}
+body.sg-cliente #stepper{height:30px!important;margin:0!important;justify-content:center;gap:6px}
+body.sg-cliente #stepper .step{font-size:0;gap:0;min-width:0;min-height:30px;padding:0 12px;border:0;background:none}
+body.sg-cliente #stepper .step *{display:none!important}
+body.sg-cliente #stepper .step::before{content:"";width:10px;height:10px;border-radius:50%;background:#c3cfda;box-shadow:inset 0 0 0 0 transparent}
+body.sg-cliente #stepper .step.done::before{background:#7aa9d6}
+body.sg-cliente #stepper .step[aria-current="step"]::before{background:#0b5cad;width:14px;height:14px}
+#sg-toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:100000;background:#0b1522;color:#fff;font:500 13px/1 var(--font,system-ui);padding:9px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s}
+#sg-toast.on{opacity:.95}
+
+@media (min-width:900px){
+  body.sg-com-barra #app main{grid-template-areas:"palco painel"!important;grid-template-rows:minmax(0,1fr)!important}
+}
 </style>
 </head>
 <body>
@@ -9112,6 +9132,24 @@ setInterval(()=>{
   const mo2=new MutationObserver(()=>{ clearTimeout(mo2._t); mo2._t=setTimeout(atualizar,40); });
   mo2.observe(document.body,{childList:true,subtree:true});
   setInterval(atualizar,400); atualizar();
+})();
+
+/* Modo Cliente: toque longo no logo liga e desliga; Esc também desliga */
+(()=>{
+  const body=document.body; let tm=null, longo=false, toast=null;
+  function aviso(txt){
+    if(!toast){ toast=document.createElement('div'); toast.id='sg-toast'; toast.setAttribute('role','status'); document.body.appendChild(toast); }
+    toast.textContent=txt; toast.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>toast.classList.remove('on'),1400);
+  }
+  function alternar(){ const on=body.classList.toggle('sg-cliente'); aviso(on?'Modo cliente':'Modo vendedor'); dispatchEvent(new Event('resize')); }
+  document.addEventListener('pointerdown',ev=>{
+    if(!ev.target.closest('#brand')) return;
+    longo=false; clearTimeout(tm); tm=setTimeout(()=>{ longo=true; alternar(); },700);
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(e=>document.addEventListener(e,ev=>{ if(ev.target.closest&&ev.target.closest('#brand')||e!=='pointerleave') clearTimeout(tm); }));
+  document.addEventListener('click',ev=>{ if(longo&&ev.target.closest('#brand')){ ev.stopImmediatePropagation(); ev.preventDefault(); longo=false; } },true);
+  document.addEventListener('contextmenu',ev=>{ if(ev.target.closest('#brand')) ev.preventDefault(); });
+  document.addEventListener('keydown',ev=>{ if(ev.key==='Escape'&&body.classList.contains('sg-cliente')&&!document.querySelector('#sim.v12wide')) alternar(); });
 })();
 const mo=new MutationObserver(()=>{ clearTimeout(mo._t); mo._t=setTimeout(limpar,60); });
 mo.observe(document.body,{childList:true,subtree:true});
