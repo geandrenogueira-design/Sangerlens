@@ -1665,7 +1665,7 @@ body.sg-pop-aj #simCtl>.v12bar,body.sg-pop-aj #simCtl>#sg-cenas,body.sg-pop-aj #
 #panel button.plan[data-id]:not([aria-pressed="true"]) .why{display:none!important}
 
 /* lente 3D sobre a cena do simulador */
-body.sg-3d-sobre #stage #c{z-index:9;opacity:.42;pointer-events:auto;transform-origin:50% 50%;transform:translateY(-8px) scale(.84);filter:none}
+body.sg-3d-sobre #stage #c{z-index:9;opacity:.72;pointer-events:auto;transform-origin:50% 50%;transform:translateY(-8px) scale(.92);filter:none}
 body.sg-3d-sobre #stage #legend{z-index:10}
 </style>
 </head>
@@ -7108,6 +7108,7 @@ function drawWindow(c,win,area,sceneName,dpr,fx){
   const L=sceneLayers(sceneName,rc.w,rc.h);
   c.drawImage(L.heavy,rc.x,rc.y); c.fillStyle='rgba(14,20,26,.34)'; c.fillRect(rc.x,rc.y,rc.w,rc.h);   // fora da lente: desfocado e escurecido
   const path=lensPath(q,cx,cy,k), bx={x:cx-q.W/2*k,y:cy-q.H/2*k,w:q.W*k,h:q.H*k};
+  if(document.body.classList.contains('sg-3d-sobre')){ c.drawImage(L.sharp,rc.x,rc.y); return bx; }
   c.save(); c.clip(path); c.drawImage(L.sharp,rc.x,rc.y); fx(c,bx,L,rc,q); c.restore();
   c.lineWidth=2.5*dpr; c.strokeStyle='rgba(255,255,255,.96)'; c.stroke(path);
   return bx;
@@ -9363,7 +9364,7 @@ limpar();
     sim.appendChild(barra);
     barra.addEventListener('click',ev=>{
       const b=ev.target.closest('button'); if(!b) return; ev.stopPropagation();
-      if(b.dataset.grupo==='l3d'){ document.body.classList.toggle('sg-3d-sobre'); document.body.classList.remove('sg-pop-foco','sg-pop-aj'); return; }
+      if(b.dataset.grupo==='l3d'){ document.body.classList.toggle('sg-3d-sobre'); document.body.classList.remove('sg-pop-foco','sg-pop-aj'); if(window.SGsimRedraw) window.SGsimRedraw(); return; }
       if(b.dataset.grupo){ pop(b.dataset.grupo); return; }
       document.body.classList.remove('sg-pop-foco','sg-pop-aj');
       const o=document.querySelector(b.dataset.src); if(o) o.click();
