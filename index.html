@@ -1566,6 +1566,12 @@ body:not([data-sg-passo="0"]) #rxbar,body.sg-estudio-aberto #rxbar{height:0!impo
 #sg-aviso .sg-av-bt{appearance:none;border:0;background:none;color:#8fc2f5;text-decoration:underline;font:inherit;min-height:32px;padding:0 6px}
 #sg-aviso .sg-av-det{margin-top:4px;text-align:left;font-size:12px;color:#c5d6e6}
 #sg-aviso .sg-av-det[hidden]{display:none}
+
+#sg-aviso{display:none!important}
+#sg-info{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;cursor:pointer}
+#sg-info.sg-info-painel{float:right;margin:-6px 0 0 8px;background:transparent;border:0;color:#5b6b7b;box-shadow:none}
+#sg-info-pop{position:fixed;z-index:99999;background:#0b1522;color:#dbe7f2;font-size:13px;line-height:1.45;padding:12px 14px;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.35);max-height:70vh;overflow:auto}
+#sg-info-pop p{margin:0 0 8px}#sg-info-pop p:last-child{margin:0}
 </style>
 </head>
 <body>
@@ -5402,7 +5408,7 @@ const CONFIG = {
       sub:{ digital:'Free-form, para astigmatismo alto ou oblíquo', precisao:'Surfaçada sob medida, toda a grade', essencial:'Lente pronta, faixas A a D' } },
     { id:'pro',    nome:'Progressiva',    curto:'Longe, meio e perto',
       quem:'Quem passou dos 40, sente o perto cansar e quer um óculos para tudo. Portfólio Sanger em cinco níveis de personalização. Recursos pretendidos, sujeitos à homologação.',
-      sub:{ orange:'Precision · recurso pretendido', green:'+ Binocular · recurso pretendido', yellow:'+ Motion · Digital · Ergo · recurso pretendido', red:'+ Posição de uso · recurso pretendido', black:'+ Individual · recurso pretendido' } },
+      sub:{ orange:'Precision', green:'+ Binocular', yellow:'+ Motion · Digital · Ergo', red:'+ Posição de uso', black:'+ Individual' } },
     { id:'office', nome:'Ocupacional',    curto:'Tela, mesa e sala',
       quem:'Quem passa o dia entre a tela, o papel e as pessoas na sala. Não serve para dirigir. Altura mínima de montagem: 16 mm.',
       sub:{ digital:'Room, até 3 m', precisao:'Near, até 1,5 m', essencial:'Óculos de perto' } },
@@ -9053,6 +9059,65 @@ setInterval(()=>{
   ['gesturestart','gesturechange','gestureend'].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault(),{passive:false}));
   document.addEventListener('touchmove',ev=>{ if(ev.touches.length>1) ev.preventDefault(); },{passive:false});
   document.addEventListener('keydown',ev=>{ if(ev.key==='Escape'){ const w=document.querySelector('#sim.v12wide'); if(w){ const b=document.querySelector('.v12bar button'); if(b) b.click(); } } });
+})();
+
+/* avisos: o que é só explicação óbvia sai; o que é clínico, legal ou de homologação vai para um ícone i */
+(()=>{
+  const CORTAR=[/^A indicação sai da adição e da rotina/,/^Antirreflexo é a indicação mínima/,/^O material vale para o par/];
+  const SVG='<svg viewBox="0 0 256 256" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></svg>';
+  let btn=null, pop=null, textos=[];
+  const esc=x=>x.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  function simAberto(){ const s=document.getElementById('sim'); return !!(s&&!s.hidden&&s.offsetParent!==null&&document.getElementById('simTop')); }
+  function coletar(){
+    const itens=[], add=t=>{ t=t.replace(/\s+/g,' ').trim(); if(t&&!itens.includes(t)) itens.push(t); };
+    document.querySelectorAll('#panel p.hint,#panel p.fine,#panel .fine,#panel .hint').forEach(e=>{
+      const t=e.textContent.trim(); if(!t) return;
+      e.style.display='none';
+      if(!CORTAR.some(r=>r.test(t))&&!simAberto()) add(t);
+    });
+    [...document.querySelectorAll('#panel .why')].slice(1).forEach(e=>{ e.style.display='none'; });
+    if(simAberto()){
+      const av=document.getElementById('sg-aviso');
+      if(av){
+        const c=av.querySelector('.sg-av-curto'); if(c) add(c.textContent.replace(/Detalhes\s*$/,''));
+        av.querySelectorAll('.sg-av-det p').forEach(p=>add(p.textContent));
+      }
+    }
+    return itens;
+  }
+  function fechar(){ if(pop){ pop.remove(); pop=null; } if(btn) btn.setAttribute('aria-expanded','false'); }
+  function abrir(){
+    fechar(); if(!btn||!textos.length) return;
+    pop=document.createElement('div'); pop.id='sg-info-pop'; pop.setAttribute('role','dialog');
+    pop.innerHTML=textos.map(x=>'<p>'+esc(x)+'</p>').join('');
+    document.body.appendChild(pop);
+    const r=btn.getBoundingClientRect(), w=Math.min(420,innerWidth*0.92);
+    pop.style.width=w+'px';
+    pop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';
+    pop.style.top=Math.min(innerHeight-pop.offsetHeight-8,r.bottom+8)+'px';
+    btn.setAttribute('aria-expanded','true');
+  }
+  function atualizar(){
+    textos=coletar();
+    if(!textos.length){ if(btn){ fechar(); btn.remove(); btn=null; } return; }
+    const sim=simAberto();
+    const alvo=sim?document.getElementById('simTop'):document.querySelector('#panel h2')||document.getElementById('panel');
+    if(!alvo) return;
+    if(!btn){
+      btn=document.createElement('button'); btn.type='button'; btn.id='sg-info'; btn.className='tgl';
+      btn.setAttribute('aria-label','Avisos e observações'); btn.title='Avisos e observações'; btn.setAttribute('aria-expanded','false');
+      btn.innerHTML=SVG;
+      btn.addEventListener('click',ev=>{ ev.stopPropagation(); pop?fechar():abrir(); });
+    }
+    if(btn.parentNode!==alvo){ fechar(); if(sim){ const f=document.getElementById('simClose'); alvo.insertBefore(btn,f&&f.parentNode===alvo?f:null); } else alvo.appendChild(btn); }
+    btn.classList.toggle('sg-info-painel',!sim);
+    if(pop) pop.innerHTML=textos.map(x=>'<p>'+esc(x)+'</p>').join('');
+  }
+  document.addEventListener('click',ev=>{ if(pop&&!ev.target.closest('#sg-info-pop,#sg-info')) fechar(); },true);
+  document.addEventListener('keydown',ev=>{ if(ev.key==='Escape') fechar(); });
+  const mo2=new MutationObserver(()=>{ clearTimeout(mo2._t); mo2._t=setTimeout(atualizar,40); });
+  mo2.observe(document.body,{childList:true,subtree:true});
+  setInterval(atualizar,400); atualizar();
 })();
 const mo=new MutationObserver(()=>{ clearTimeout(mo._t); mo._t=setTimeout(limpar,60); });
 mo.observe(document.body,{childList:true,subtree:true});
