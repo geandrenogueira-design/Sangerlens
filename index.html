@@ -9260,7 +9260,7 @@ setInterval(()=>{
   ['pointerup','pointercancel','pointerleave'].forEach(e=>document.addEventListener(e,ev=>{ if(ev.target.closest&&ev.target.closest('#brand')||e!=='pointerleave') clearTimeout(tm); }));
   document.addEventListener('click',ev=>{ if(longo&&ev.target.closest('#brand')){ ev.stopImmediatePropagation(); ev.preventDefault(); longo=false; } },true);
   document.addEventListener('contextmenu',ev=>{ if(ev.target.closest('#brand')) ev.preventDefault(); });
-  document.addEventListener('keydown',ev=>{ if(ev.key==='Escape'&&body.classList.contains('sg-cliente')&&!document.querySelector('#sim.v12wide')) alternar(); });
+  document.addEventListener('keydown',ev=>{ const sm=document.getElementById('sim'); if(ev.key==='Escape'&&body.classList.contains('sg-cliente')&&!document.querySelector('#sim.v12wide')&&!(sm&&!sm.hidden)) alternar(); });
 })();
 
 /* simulador enxuto: cenas viram um botão que troca de cena; os cinco níveis saem (o passo Plano escolhe o nível) */
@@ -9331,13 +9331,19 @@ limpar();
     cena:F('M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z'),
     cam:F('M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.66-3.56L100.28,48h55.43l13.63,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z'),
     ampla:F('M216,48V96a8,8,0,0,1-16,0V67.31l-42.34,42.35a8,8,0,0,1-11.32-11.32L188.69,56H160a8,8,0,0,1,0-16h48A8,8,0,0,1,216,48ZM98.34,146.34,56,188.69V160a8,8,0,0,0-16,0v48a8,8,0,0,0,8,8H96a8,8,0,0,0,0-16H67.31l42.35-42.34a8,8,0,0,0-11.32-11.32Z'),
-    d3:F('M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32l80.34,44-29.77,16.3-80.35-44ZM128,120,47.66,76l33.9-18.56,80.34,44ZM40,90l80,43.78v85.79L40,175.82Zm176,85.78h0l-80,43.79V133.82l32-17.51V152a8,8,0,0,0,16,0V107.55L216,90v85.77Z')
+    d3:S('<path d="M56 56l144 144M200 56 56 200"/>'),
+    ar:S('<circle cx="128" cy="128" r="96"/><path d="M128 32a96 96 0 0 1 0 192Z" fill="currentColor"/>'),
+    risco:S('<path d="M40 114V56a8 8 0 0 1 8-8h160a8 8 0 0 1 8 8v58c0 84-68 106-88 112-20-6-88-28-88-112Z"/><path d="m88 128 32 32 48-48"/>'),
+    gordura:S('<path d="M64 128a64 64 0 0 1 128 0v16c0 24-8 44-20 60"/><path d="M96 128a32 32 0 0 1 64 0v16c0 20-6 36-14 48"/><path d="M128 128v24c0 16-4 30-10 42"/><path d="M32 144a96 96 0 0 1 8-40"/>'),
+    poeira:S('<path d="M32 104h112a28 28 0 1 0-28-28"/><path d="M32 152h152a28 28 0 1 1-28 28"/><path d="M32 128h176"/>'),
+    azul:S('<rect x="32" y="48" width="192" height="128" rx="8"/><path d="M96 208h64M128 176v32"/>')
   };
   const ITENS=[
-    ['campo','Campo','#simTabs [data-sim="campo"]'],['trat','Tratar','#simTabs [data-sim="trat"]'],['foto','Foto','#simTabs [data-sim="foto"]'],['polar','Polar','#simTabs [data-sim="polar"]'],'|',
+    ['campo','Campo','#simTabs [data-sim="campo"]'],['trat','Tratar','#simTabs [data-sim="trat"]'],['foto','Foto','#simTabs [data-sim="foto"]'],['polar','Polar','#simTabs [data-sim="polar"]'],'|T',
+    ['ar','Antirreflexo','#simCtl [data-st="ar"]',null,1],['risco','Antirrisco','#simCtl [data-st="risco"]',null,1],['gordura','Sem gordura','#simCtl [data-st="gordura"]',null,1],['poeira','Antiestática','#simCtl [data-st="poeira"]',null,1],['azul','Luz azul','#simCtl [data-st="azul"]',null,1],'|',
     ['comparar','Comparar','#sg-comparar'],['foco','Foco',null,'foco'],['ajustes','Ajustes',null,'aj'],'|',
     ['cena','Cena','#sg-cena'],['cam','Câmera','#sg-cena-cam'],'|',
-    ['ampla','Ampla','#sg-ampla'],['d3','Lente 3D','#simClose']
+    ['ampla','Ampla','#sg-ampla'],['d3','Fechar','#simClose']
   ];
   let barra=null;
   function pop(g){ const b=document.body, ja=b.classList.contains('sg-pop-'+g); b.classList.remove('sg-pop-foco','sg-pop-aj'); if(!ja) b.classList.add('sg-pop-'+g); }
@@ -9345,8 +9351,8 @@ limpar();
     const sim=document.getElementById('sim'); if(!sim||document.getElementById('sg-simbar')) return;
     barra=document.createElement('div'); barra.id='sg-simbar'; barra.setAttribute('role','toolbar'); barra.setAttribute('aria-label','Controles da simulação');
     ITENS.forEach(it=>{
-      if(it==='|'){ const s=document.createElement('i'); s.className='sg-sep'; barra.appendChild(s); return; }
-      const [id,rot,src,grupo]=it, b=document.createElement('button'); b.type='button'; b.dataset.i=id; if(src) b.dataset.src=src; if(grupo) b.dataset.grupo=grupo;
+      if(it==='|'||it==='|T'){ const s=document.createElement('i'); s.className='sg-sep'; if(it==='|T') s.dataset.so='trat'; barra.appendChild(s); return; }
+      const [id,rot,src,grupo,so]=it, b=document.createElement('button'); b.type='button'; b.dataset.i=id; if(so) b.dataset.so='trat'; if(src) b.dataset.src=src; if(grupo) b.dataset.grupo=grupo;
       b.setAttribute('aria-label',rot); b.title=rot; b.innerHTML=IC[id]+'<span>'+rot+'</span>'; barra.appendChild(b);
     });
     sim.appendChild(barra);
@@ -9361,9 +9367,12 @@ limpar();
   function sincronizar(){
     montar(); const sim=document.getElementById('sim'); if(!barra||!sim) return;
     if(sim.hidden){ document.body.classList.remove('sg-pop-foco','sg-pop-aj'); return; }
+    const tt=document.querySelector('#simTabs [data-sim="trat"]'), emTrat=!!(tt&&tt.getAttribute('aria-pressed')==='true');
+    barra.querySelectorAll('[data-so="trat"]').forEach(x=>{ if(x.tagName==='I') x.hidden=!emTrat; });
     barra.querySelectorAll('button[data-src]').forEach(b=>{
       const o=document.querySelector(b.dataset.src);
       if(!o){ b.hidden=true; return; }
+      if(b.dataset.so==='trat'&&!emTrat){ b.hidden=true; return; }
       b.hidden=o.hidden||o.style.display==='none';
       b.setAttribute('aria-pressed',o.getAttribute('aria-pressed')||'false');
     });
@@ -9372,6 +9381,13 @@ limpar();
     if(cena&&bc){ const sp=bc.querySelector('span'), n=cena.textContent.trim(); if(n&&sp.textContent!==n) sp.textContent=n; }
   }
   setInterval(sincronizar,250);
+  window.addEventListener('keydown',ev=>{
+    if(ev.key!=='Escape') return; const sim=document.getElementById('sim'); if(!sim||sim.hidden) return;
+    const b=document.body;
+    if(b.classList.contains('sg-pop-foco')||b.classList.contains('sg-pop-aj')){ b.classList.remove('sg-pop-foco','sg-pop-aj'); ev.stopImmediatePropagation(); return; }
+    if(sim.classList.contains('v12wide')) return;
+    const f=document.getElementById('simClose'); if(f){ ev.stopImmediatePropagation(); f.click(); }
+  },true);
 })();
 
 /* Estúdio: tudo em ícones; os ajustes do painel lateral abrem num cartão só quando pedidos */
