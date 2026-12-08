@@ -1655,6 +1655,14 @@ body.sg-pop-aj #simCtl>.v12bar,body.sg-pop-aj #simCtl>#sg-cenas,body.sg-pop-aj #
 #sg-cmpbar button:hover{background:rgba(22,104,186,.08)}
 #sg-cmpbar button em{font:700 10px/1 Lato,Arial,sans-serif;font-style:normal;color:#1668ba}
 #sg-cmpbar .sg-sep{width:1px;height:34px;margin:0 6px;background:rgba(20,40,60,.14)}
+
+/* Receita: rotina em grade de ícones */
+#panel .chips[aria-label="Rotina"]{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#panel .chips[aria-label="Rotina"] .chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:6px 2px;text-align:center;font:600 10.5px/1.1 Lato,Arial,sans-serif;white-space:normal}
+#panel .chips[aria-label="Rotina"] .chip span{display:block}
+#panel .chips[aria-label="Rotina"] .chip[aria-pressed="true"]{background:#1668ba;color:#fff;border-color:#1668ba}
+/* Plano: o detalhe de catálogo só aparece no plano escolhido */
+#panel button.plan[data-id]:not([aria-pressed="true"]) .why{display:none!important}
 </style>
 </head>
 <body>
@@ -9545,6 +9553,29 @@ limpar();
     });
   }
   setInterval(()=>{ garantirAviso(); garantirCmp(); sincCmp(); const dlg=document.getElementById('dt19'); if(dlg&&!dlg.open) fechar(); },350);
+})();
+
+/* Receita: a rotina vira grade de ícones (os oito perfis ficam; o nome completo vai no aria-label) */
+(()=>{
+  const S=h=>'<svg viewBox="0 0 256 256" width="26" height="26" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+h+'</svg>';
+  const SOL='<svg viewBox="0 0 256 256" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg>';
+  const IC={
+    geral:[S('<circle cx="128" cy="96" r="44"/><path d="M48 216a80 80 0 0 1 160 0"/>'),'Geral'],
+    telas:[S('<rect x="32" y="48" width="192" height="128" rx="14"/><path d="M96 216h64M128 176v40"/>'),'Telas'],
+    escrit:[S('<rect x="32" y="84" width="192" height="124" rx="16"/><path d="M96 84V68a16 16 0 0 1 16-16h32a16 16 0 0 1 16 16v16M32 144h192"/>'),'Escritório'],
+    dirige:[S('<path d="M32 176v-56l28-60h136l28 60v56Z"/><path d="M32 124h192"/><circle cx="80" cy="176" r="16"/><circle cx="176" cy="176" r="16"/>'),'Direção'],
+    esporte:[S('<circle cx="128" cy="128" r="96"/><path d="M32 128h192M128 32c-44 44-44 148 0 192M128 32c44 44 44 148 0 192"/>'),'Esporte'],
+    sol:[SOL,'Sol'],
+    crianca:[S('<circle cx="128" cy="128" r="96"/><path d="M88 156a48 48 0 0 0 80 0M96 108h.01M160 108h.01"/>'),'Criança'],
+    bifocal:[S('<rect x="24" y="100" width="88" height="68" rx="26"/><rect x="144" y="100" width="88" height="68" rx="26"/><path d="M112 128h32"/>'),'Bifocal']
+  };
+  setInterval(()=>{
+    document.querySelectorAll('#panel .chip[data-act="rotina"]').forEach(b=>{
+      if(b.dataset.ic) return; const m=IC[b.dataset.id]; if(!m) return;
+      b.dataset.ic='1'; const nome=b.firstChild?b.firstChild.textContent.trim():b.textContent.trim();
+      b.setAttribute('aria-label',nome); b.title=nome; b.innerHTML=m[0]+'<span>'+m[1]+'</span>';
+    });
+  },300);
 })();
 </script>
 </body>
