@@ -5407,7 +5407,7 @@ const CONFIG = {
       quem:'Quem enxerga mal de longe ou de perto e não precisa de adição.',
       sub:{ digital:'Free-form, para astigmatismo alto ou oblíquo', precisao:'Surfaçada sob medida, toda a grade', essencial:'Lente pronta, faixas A a D' } },
     { id:'pro',    nome:'Progressiva',    curto:'Longe, meio e perto',
-      quem:'Quem passou dos 40, sente o perto cansar e quer um óculos para tudo. Portfólio Sanger em cinco níveis de personalização. Recursos pretendidos, sujeitos à homologação.',
+      quem:'Quem passou dos 40, sente o perto cansar e quer um óculos para tudo. Portfólio Sanger em cinco níveis de personalização.',
       sub:{ orange:'Precision', green:'+ Binocular', yellow:'+ Motion · Digital · Ergo', red:'+ Posição de uso', black:'+ Individual' } },
     { id:'office', nome:'Ocupacional',    curto:'Tela, mesa e sala',
       quem:'Quem passa o dia entre a tela, o papel e as pessoas na sala. Não serve para dirigir. Altura mínima de montagem: 16 mm.',
@@ -9073,15 +9073,9 @@ setInterval(()=>{
     document.querySelectorAll('#panel p.hint,#panel p.fine,#panel .fine,#panel .hint').forEach(e=>{
       const t=e.textContent.trim(); if(!t) return;
       e.style.display='none';
-      if(!CORTAR.some(r=>r.test(t))&&!simAberto()) add(t);
     });
     [...document.querySelectorAll('#panel .why')].slice(1).forEach(e=>{ e.style.display='none'; });
     if(simAberto()){
-      const av=document.getElementById('sg-aviso');
-      if(av){
-        const c=av.querySelector('.sg-av-curto'); if(c) add(c.textContent.replace(/Detalhes\s*$/,''));
-        av.querySelectorAll('.sg-av-det p').forEach(p=>add(p.textContent));
-      }
     }
     return itens;
   }
