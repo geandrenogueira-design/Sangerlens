@@ -1687,6 +1687,16 @@ body.sg-pop-foco #simCtl .v12bar>label{display:flex;align-items:center;gap:6px;f
 body.sg-pop-foco #simCtl .v12bar>label select{max-width:152px;min-height:44px;font-size:13px;text-overflow:ellipsis}
 body.sg-pop-foco #simCtl .v12bar>button{min-height:50px;padding:0 12px;font-size:13px;white-space:nowrap}
 body.sg-pop-foco #sim #simCap,body.sg-pop-aj #sim #simCap{visibility:hidden}
+
+/* aba Foto: controle lateral do sol */
+#sg-sol{position:absolute;right:16px;top:50%;transform:translateY(-52%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:10px;width:68px;padding:14px 0 12px;border-radius:22px;background:rgba(7,17,29,.88);border:1px solid #2a4a6e;backdrop-filter:blur(8px);color:#f2c94c;touch-action:none}
+#sg-sol[hidden]{display:none}
+#sg-sol .sg-sol-tr{position:relative;width:44px;height:min(34vh,240px);display:flex;justify-content:center;cursor:pointer;touch-action:none}
+#sg-sol .sg-sol-tr::before{content:"";position:absolute;top:0;bottom:0;width:10px;border-radius:5px;background:rgba(255,255,255,.18)}
+#sg-sol .sg-sol-fill{position:absolute;bottom:0;width:10px;border-radius:5px;background:linear-gradient(0deg,#e8a317,#ffe08a);pointer-events:none}
+#sg-sol .sg-sol-th{position:absolute;left:50%;margin-left:-15px;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid #e8a317;box-shadow:0 2px 8px rgba(0,0,0,.45);pointer-events:none}
+#sg-sol .sg-sol-pc{font-size:15px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+#sg-sol small{font-size:11px;font-weight:600;color:#9fb6cf;margin-top:-6px}
 </style>
 </head>
 <body>
@@ -9624,6 +9634,36 @@ limpar();
       b.setAttribute('aria-label',nome); b.title=nome; b.innerHTML=m[0]+'<span>'+m[1]+'</span>';
     });
   },300);
+})();
+
+/* simulador, aba Foto: controle lateral da intensidade do sol (vertical, ao toque) */
+(()=>{
+  const SVG=(p)=>'<svg viewBox="0 0 256 256" width="26" height="26" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+  let box=null, fill=null, thumb=null, pct=null, trilho=null, arrastando=false;
+  const orig=()=>document.querySelector('#simCtl [data-sr="esc"]');
+  function montar(){
+    const sim=document.getElementById('sim'); if(!sim||box) return;
+    box=document.createElement('div'); box.id='sg-sol'; box.hidden=true;
+    box.innerHTML='<span class="sg-sol-ic">'+SVG('<circle cx="128" cy="128" r="52"/><path d="M128 28v24M128 204v24M28 128h24M204 128h24M57 57l17 17M182 182l17 17M57 199l17-17M182 74l17-17"/>')+'</span><div class="sg-sol-tr" role="slider" aria-label="Intensidade do sol" aria-valuemin="0" aria-valuemax="100"><i class="sg-sol-fill"></i><b class="sg-sol-th"></b></div><span class="sg-sol-pc">70%</span><small>Sol</small>';
+    sim.appendChild(box);
+    trilho=box.querySelector('.sg-sol-tr'); fill=box.querySelector('.sg-sol-fill'); thumb=box.querySelector('.sg-sol-th'); pct=box.querySelector('.sg-sol-pc');
+    const mover=ev=>{
+      const o=orig(); if(!o) return; const r=trilho.getBoundingClientRect();
+      const f=Math.max(0,Math.min(1,1-(ev.clientY-r.top)/r.height));
+      o.value=String(Math.round(f*50)/50); o.dispatchEvent(new Event('input',{bubbles:true})); pintar(f);
+    };
+    trilho.addEventListener('pointerdown',ev=>{ arrastando=true; trilho.setPointerCapture(ev.pointerId); mover(ev); ev.preventDefault(); });
+    trilho.addEventListener('pointermove',ev=>{ if(arrastando) mover(ev); });
+    const fim=()=>{ arrastando=false; };
+    trilho.addEventListener('pointerup',fim); trilho.addEventListener('pointercancel',fim);
+  }
+  function pintar(f){ if(!fill) return; fill.style.height=(f*100)+'%'; thumb.style.bottom='calc('+(f*100)+'% - 15px)'; pct.textContent=Math.round(f*100)+'%'; trilho.setAttribute('aria-valuenow',String(Math.round(f*100))); }
+  setInterval(()=>{
+    const sim=document.getElementById('sim'), s=window.SGsim; montar(); if(!box) return;
+    const on=!!(sim&&!sim.hidden&&s&&s.tab==='foto');
+    box.hidden=!on; if(!on) return;
+    const o=orig(); if(o&&!arrastando) pintar(parseFloat(o.value)||0);
+  },200);
 })();
 </script>
 </body>
