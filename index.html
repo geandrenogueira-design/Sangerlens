@@ -1667,6 +1667,14 @@ body.sg-pop-aj #simCtl>.v12bar,body.sg-pop-aj #simCtl>#sg-cenas,body.sg-pop-aj #
 /* lente 3D sobre a cena do simulador */
 body.sg-3d-sobre #stage #c{z-index:9;opacity:.72;pointer-events:none;transform-origin:50% 50%;transform:translateY(-8px) scale(.92);filter:none}
 body.sg-3d-sobre #stage #legend{z-index:10}
+
+/* comparação de campos: cartões das opções */
+#sim .simcap span.sgc{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:5px 14px;width:min(86%,300px);padding:9px 14px 10px;border-radius:14px;background:rgba(14,20,26,.78);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 28px rgba(0,0,0,.35)}
+#sim .simcap span.sgc b{font-size:14px;font-weight:700;letter-spacing:.01em;text-align:left}
+#sim .simcap span.sgc em{font-style:normal;font-size:20px;font-weight:700;line-height:1;color:#ecc15a;font-variant-numeric:tabular-nums}
+#sim .simcap span.sgc .bar{grid-column:1/-1;display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}
+#sim .simcap span.sgc .bar u{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#ecc15a,#f6dc8f)}
+#sim .simcap span.sgc small{grid-column:1/-1;font-size:12px;font-weight:600;color:rgba(255,255,255,.78);text-align:left}
 </style>
 </head>
 <body>
@@ -6973,9 +6981,10 @@ function simPrice(p){   // preço do par neste plano, só quando a simulação c
   if(!SEL||rxVazia()||SEL.an.semAdd||LIST_MODE.has(SEL.linha)||simLinha()!==SEL.linha||!hasPlan(SEL.linha,p)||CONFIG.notasPlano[SEL.linha+'|'+p]) return null;
   const q=quote(SEL.linha,p,SEL.sel,SEL.an); return q.s==='ok'?q.price:null;
 }
+function sgDistV(p){ const d=CONFIG.distPlano[p]||1; return 1/(1+(1/d-1)*6); }
 function astigFn(plano){
   const dist=CONFIG.distPlano[plano]||1, e='OD';
-  if(simProg()){ const add=simAdd(); return (x,y)=>progAstig(x,y,e,dist,add); }
+  if(simProg()){ const add=simAdd(); return (x,y)=>progAstig(x,y,e,sgDistV(plano),add); }
   const rxn=normRx(state.rx[e]); return (x,y)=>heatSV(x,y,e,rxn,dist)*2.2;
 }
 function maskPair(q,fn){
@@ -7137,7 +7146,7 @@ function simDraw(){
   if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; }
   const c=cv.getContext('2d'); c.setTransform(1,0,0,1,0,0); c.globalCompositeOperation='source-over'; c.fillStyle='#10161b'; c.fillRect(0,0,W,H);
   const top=22*dpr, lado=sim.tab==='campo'&&sim.lado;
-  const bot=(98+(lado?44:0))*dpr;
+  const bot=(98+(lado?84:0))*dpr;
   const scene=sim.tab==='polar'?'praia':sim.scene;
   const ah=Math.max(H-top-bot,H*0.25);
   if(lado){
@@ -7145,7 +7154,7 @@ function simDraw(){
     pair.forEach((p,i)=>{ const rc={x:i*hw,y:0,w:hw,h:H}; drawWindow(c,rc,{x:rc.x+hw*0.03,y:top,w:hw*0.94,h:ah},scene,dpr,fxCampo(p)); });
     c.fillStyle='rgba(255,255,255,.9)'; c.fillRect(hw-dpr,top,2*dpr,ah);
     $('#simCap').style.bottom='104px';
-    $('#simCap').innerHTML=pair.map(p=>{ const v=simPrice(p); return `<span>${planoNome(p)}${CONFIG.planos[p].campo?` · campo +${CONFIG.planos[p].campo}%`:''}${v!=null?` · ${brl(v)} o par`:''}</span>`; }).join('');
+    $('#simCap').innerHTML=pair.map(p=>{ const v=simPrice(p); const cp=CONFIG.planos[p].campo; return `<span class="sgc"><b>${planoNome(p)}</b>${cp?`<em>campo +${cp}%</em><i class="bar"><u style="width:${Math.min(100,Math.round(cp/50*100))}%"></u></i>`:''}${v!=null?`<small>${brl(v)} o par</small>`:''}</span>`; }).join('');
     $('#simCap').hidden=false; sim.bx=null; return;
   }
   $('#simCap').hidden=true;
@@ -7502,7 +7511,7 @@ function sgZonas(c,b,q,p){
     c.save(); c.translate(cx,cy); c.scale(e,e); c.translate(-cx,-cy); c.lineWidth=3*u/e; c.stroke(lensPath(q,cx,cy,k)); c.restore();
   } else if(lin==='pro'){
     /* contorno do campo nítido tirado do próprio modelo (progAstig): largura do corredor e do perto dependem do plano (distPlano), da adição e da montagem */
-    const P=CONFIG.prog, dist=CONFIG.distPlano[p]||1, add=Math.max(.75,Math.min(4,simAdd())), {dx,dy}=decentr('OD');
+    const P=CONFIG.prog, dist=sgDistV(p), add=Math.max(.75,Math.min(4,simAdd())), {dx,dy}=decentr('OD');
     const wMin=P.A0*P.Lc/(2*add)/dist, wNear=wMin*3.2, pts=[];
     const Amax=add*(.55+.45*dist), rampW=Amax/(2*add/P.Lc*dist), LIM=.5;   /* LIM: meio da rampa do desfoque (0,25 a 1,0 D) */
     const inv=r=>{ let a=0,b=1; for(let n=0;n<24;n++){ const m=(a+b)/2; (3*m*m-2*m*m*m)<r?a=m:b=m; } return (a+b)/2; };
