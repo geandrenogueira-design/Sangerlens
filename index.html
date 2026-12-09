@@ -1700,6 +1700,10 @@ body.sg-pop-foco #sim #simCap,body.sg-pop-aj #sim #simCap{visibility:hidden}
 
 /* receita: some o menu Ferramentas; fica "Medir pela foto" no painel */
 #sg32-tools-toggle,#tools [data-sg32-advanced]{display:none!important}
+
+/* receita: o painel lateral fica só com Medir pela foto e a navegação */
+body[data-sg-passo="0"] #app #panel #body>:not(#sg-foto-rx){display:none!important}
+body[data-sg-passo="0"] #app #panel #body #sg-foto-rx{display:block!important;width:100%;min-height:60px!important;margin-top:6px;font-size:16px!important;font-weight:700}
 </style>
 </head>
 <body>
