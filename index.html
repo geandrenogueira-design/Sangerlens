@@ -1642,7 +1642,7 @@ body.sg-pop-aj #simCtl>.v12bar,body.sg-pop-aj #simCtl>#sg-cenas,body.sg-pop-aj #
 /* Comparar em 3D: os dois visores voltam ao fluxo normal (a regra de tela cheia empilhava um sobre o outro) */
 #dt19 #dt21panel iframe{position:relative!important;inset:auto!important;width:100%!important;height:clamp(200px,32dvh,320px)!important;border-radius:16px}
 #dt19.sg-cmp .dt20cards{display:none!important}
-#dt19.sg-cmp #dt21panel{padding-top:84px!important;background:linear-gradient(180deg,#eef2f6,#e3e9ef)!important}
+#dt19.sg-cmp #dt21panel{padding:0 20px 20px!important;background:#e9eef3!important;display:flex!important;flex-direction:column;gap:12px}
 #dt19 #dt21panel .dt21card{border:0!important;border-radius:22px!important;box-shadow:0 14px 36px rgba(13,31,51,.1),0 0 0 1px rgba(13,31,51,.05)!important;overflow:hidden}
 
 /* Estúdio: cartão de avisos e barra da comparação em 3D */
@@ -1703,6 +1703,71 @@ body.sg-pop-foco #sim #simCap,body.sg-pop-aj #sim #simCap{visibility:hidden}
 
 /* receita: o painel lateral fica só com Medir pela foto e a navegação */
 body[data-sg-passo="0"] #app #panel #body #sg-foto-rx{display:block!important;width:100%;min-height:60px!important;margin-top:6px;font-size:16px!important;font-weight:700}
+
+/* Receita e lente: sem Comparar soluções e Apresentar ao cliente */
+body.sg-com-barra[data-sg-passo="0"] #app #panel #vx09-launch-row,body[data-sg-passo="0"] #vx09-launch-row{display:none!important}
+
+
+/* Comparar em 3D: faixa fixa no alto (controles à esquerda, Voltar e Fechar à direita), resultado antes dos cartões, cartões mais baixos */
+#dt19.sg-cmp #sg-cmpbar{order:0;position:sticky;top:0;z-index:60;flex:none;width:calc(100% + 40px);max-width:none;margin:0 -20px;padding:8px 210px 8px 20px;gap:2px;justify-content:flex-start;background:#e9eef3;backdrop-filter:none;border:0;border-bottom:1px solid rgba(20,40,60,.1);border-radius:0;box-shadow:0 6px 14px rgba(10,30,50,.06)}
+#dt19.sg-cmp #sg-cmpbar button{min-width:60px;min-height:56px}
+#dt19.sg-cmp #sg-cmpbar .sg-sep{margin:0 8px}
+#dt19.sg-cmp .dt19bar{z-index:70}
+#dt19.sg-cmp #dt21delta{order:1;margin:0!important}
+#dt19.sg-cmp .dt21grid{order:2;gap:14px!important}
+#dt19.sg-cmp .dt21foot{order:3;margin:0!important;font-size:11px;line-height:1.4}
+#dt19.sg-cmp #dt21panel iframe{height:clamp(170px,24dvh,230px)!important}
+#dt19.sg-cmp .dt21card .dt21head{padding:8px 10px!important;gap:8px}
+@media(max-width:900px){#dt19.sg-cmp .dt21grid{grid-template-columns:minmax(0,1fr)!important}#dt19.sg-cmp #sg-cmpbar{padding-right:20px;flex-wrap:nowrap;overflow-x:auto}}
+
+/* Plano: dor do cliente */
+#sg-dor{margin:4px 0 10px}
+#sg-dor .sec{margin:0 0 6px}
+#sg-dor .sg-dor-chips{display:flex;flex-wrap:wrap;gap:6px}
+#sg-dor .sg-dor-chips button{min-height:40px;padding:6px 10px;border:1px solid #c6d3e1;border-radius:10px;background:#fff;color:#16324f;font:600 12.5px/1.2 inherit;text-align:left;cursor:pointer}
+#sg-dor .sg-dor-chips button[aria-pressed="true"]{background:#e4f0fc;border-color:#0a6de4;color:#0a4f9e}
+#sg-dor .sg-dor-res{font-size:12.5px;line-height:1.4;color:#33506e}
+#sg-dor .sg-dor-res p{margin:6px 0 0}
+/* Apresentação ao cliente */
+#sg-apres{position:fixed;inset:0;z-index:10000;background:linear-gradient(160deg,#0b1d33,#12385f);color:#fff;display:flex;flex-direction:column;font-family:inherit}
+#sg-apres .sgp-x{position:absolute;top:14px;right:14px;width:48px;height:48px;border-radius:24px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;display:flex;align-items:center;justify-content:center;z-index:2;cursor:pointer}
+#sg-apres .sgp-cont{flex:1;min-height:0;display:flex}
+#sg-apres .sgp-slide{flex:1;display:grid;grid-template-columns:1.15fr 1fr;gap:28px;align-items:center;padding:56px 40px 8px;animation:sgpIn .35s cubic-bezier(.2,0,0,1)}
+#sg-apres .sgp-slide.sem{grid-template-columns:1fr;justify-items:center}
+@keyframes sgpIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+#sg-apres .sgp-img{border-radius:20px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.4);aspect-ratio:16/10;background:#000}
+#sg-apres .sgp-cena{width:100%;height:100%;display:block}
+#sg-apres .sgp-cena .alvo{transition:filter 1.3s ease}
+#sg-apres .sgp-cena .halo{transition:opacity 1.3s ease}
+#sg-apres .sgp-cena .antes .alvo,#sg-apres .sgp-cena.antes .alvo{filter:blur(5px)}
+#sg-apres .sgp-cena.antes .halo{opacity:.95}
+#sg-apres .sgp-cena.depois .alvo{filter:blur(0)}
+#sg-apres .sgp-cena.depois .halo{opacity:.1}
+#sg-apres .sgp-txt small{display:block;font-size:15px;color:#8fc4ff;font-weight:600;margin-bottom:10px}
+#sg-apres .sgp-txt h2{font-size:clamp(26px,3.6vw,40px);line-height:1.15;margin:0 0 16px;font-weight:700;color:#fff}
+#sg-apres .sgp-txt ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+#sg-apres .sgp-txt li{font-size:19px;line-height:1.3;padding-left:20px;position:relative;color:#e4eefa}
+#sg-apres .sgp-txt li:before{content:"";position:absolute;left:0;top:.55em;width:9px;height:9px;border-radius:50%;background:#4aa3ff}
+#sg-apres .sgp-opts{display:grid;grid-template-columns:repeat(2,minmax(220px,1fr));gap:12px;margin-top:8px}
+#sg-apres .sgp-opts button{min-height:72px;font-size:20px;font-weight:600;border-radius:16px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;cursor:pointer}
+#sg-apres .sgp-opts button:active{background:rgba(255,255,255,.2)}
+#sg-apres .sgp-wide{width:100%;max-width:980px}
+#sg-apres .sgp-planos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+#sg-apres .sgp-pl{position:relative;display:flex;flex-direction:column;gap:8px;text-align:left;padding:20px 18px;border-radius:18px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font:inherit;cursor:pointer;min-height:190px}
+#sg-apres .sgp-pl.ind{border-color:#4aa3ff;background:rgba(74,163,255,.18)}
+#sg-apres .sgp-pl.off{opacity:.5;cursor:default}
+#sg-apres .sgp-pl i{font-style:normal;font-size:12px;font-weight:700;background:#0a6de4;border-radius:999px;padding:3px 10px;align-self:flex-start}
+#sg-apres .sgp-pl b{font-size:22px}
+#sg-apres .sgp-pl span{font-size:15px;color:#d3e3f6;flex:1}
+#sg-apres .sgp-pl em{font-style:normal;font-size:22px;font-weight:700}
+#sg-apres .sgp-nav{display:flex;align-items:center;justify-content:center;gap:22px;padding:12px 0 24px}
+#sg-apres .sgp-nav button{width:56px;height:56px;border-radius:28px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#sg-apres .sgp-nav button:disabled{opacity:.3}
+#sg-apres .sgp-pontos{display:flex;gap:8px}
+#sg-apres .sgp-pontos i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.3)}
+#sg-apres .sgp-pontos i.on{background:#fff}
+@media(max-width:820px){#sg-apres .sgp-slide{grid-template-columns:1fr;padding-top:64px;overflow:auto}#sg-apres .sgp-planos{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#sg-apres .sgp-slide{animation:none}#sg-apres .sgp-cena .alvo,#sg-apres .sgp-cena .halo{transition:none}}
 </style>
 </head>
 <body>
@@ -9670,6 +9735,121 @@ limpar();
     box.hidden=!on; if(!on) return;
     const o=orig(); if(o&&!arrastando) pintar(parseFloat(o.value)||0);
   },200);
+})();
+
+/* ===== Plano: dor do cliente e apresentação em telas ===== */
+(function(){
+  const X='M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z';
+  const CR='M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,54.34a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z';
+  const CL='M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z';
+  const ic=d=>'<svg viewBox="0 0 256 256" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="'+d+'"/></svg>';
+  const DORES=[
+    {id:'perto',nome:'Ler de perto',frase:'Cardápio, bula, mensagem: as letras pequenas cansaram.',sol:'Uma lente calculada para o perto devolve foco confortável às letras pequenas.',pts:['Foco confortável nas letras pequenas','Lente calculada para a sua receita','Adaptação acompanhada depois da entrega']},
+    {id:'noite',nome:'Dirigir à noite',frase:'À noite, os faróis abrem halos e as placas somem.',sol:'O antirreflexo reduz os reflexos de faróis e postes.',pts:['Menos reflexo de faróis e postes','Visão mais limpa no escuro','Antirreflexo escolhido na etapa Lente']},
+    {id:'tela',nome:'Tela o dia todo',frase:'Depois de horas na tela, o olho pesa e o brilho incomoda.',sol:'Tratamentos na lente reduzem o reflexo e o brilho da tela.',pts:['Menos reflexo da tela e das luzes','Filtro de luz azul disponível','Lente pensada para o trabalho de perto']},
+    {id:'sol',nome:'Sol e claridade',frase:'No sol, a claridade cansa e é preciso trocar por óculos escuros.',sol:'A lente fotossensível escurece sozinha ao ar livre.',pts:['Escurece ao ar livre e clareia dentro de casa','Um óculos só para o dia inteiro','Opção Fotossensível na etapa Lente']},
+    {id:'adapt',nome:'Progressiva que não adaptou',frase:'Já tentou lente progressiva e não se acostumou.',sol:'Uma lente surfaçada sob medida é calculada para o seu olhar.',pts:['Calculada para a sua receita','Medida pela foto, na sua armação','Acompanhamento nas primeiras 48 horas']}
+  ];
+  window.SGdor=window.SGdor||{id:null};
+  const get=id=>DORES.find(d=>d.id===id);
+
+  /* cenas SVG: .antes = difícil, .depois = resolvido */
+  const R=(x,y,w,h,f,r)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r||0}" fill="${f}"/>`;
+  function cena(id){
+    const defs='<defs><radialGradient id="hl"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>';
+    let g='';
+    if(id==='perto'){
+      g=R(0,0,640,400,'#e7ecf2')+'<g transform="rotate(-4 320 210)">'+R(150,50,340,310,'#fffdf6',8)+'<g class="alvo">'+R(185,80,160,18,'#16324f',3)+[130,160,190,220,250,280,310].map((y,i)=>R(185,y,i%3==2?190:250-i*8,9,'#44586e',2)+R(445-0,y,30,9,'#a7410b',2)).join('')+'</g></g>';
+    }else if(id==='noite'){
+      g=R(0,0,640,400,'#0c1626')+'<polygon points="250,170 390,170 600,400 40,400" fill="#1d2a3c"/>'+'<g class="alvo">'+R(300,95,64,44,'#1d7a4c',4)+R(330,139,4,34,'#6b7a8d')+'<path d="M318 118h28M338 108l12 10-12 10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M320 400V250M320 215V185" stroke="#cfd8e3" stroke-width="5" stroke-dasharray="26 22"/>'+'<circle class="halo" cx="170" cy="260" r="120" fill="url(#hl)"/><circle class="halo" cx="470" cy="260" r="120" fill="url(#hl)"/><circle cx="170" cy="260" r="16" fill="#fff"/><circle cx="470" cy="260" r="16" fill="#fff"/>';
+    }else if(id==='tela'){
+      g=R(0,0,640,400,'#dfe6ee')+R(120,60,400,250,'#12263d',12)+'<g class="alvo">'+R(140,80,360,210,'#f4f8fc',4)+[0,1,2,3,4].map(i=>R(170+i*62,250-[60,100,80,130,110][i],38,[60,100,80,130,110][i],i==3?'#0a6de4':'#9db7d3',3)).join('')+R(160,92,120,10,'#33506e',2)+'</g>'+R(280,310,80,34,'#c4cfdb')+R(220,344,200,12,'#aab8c8',6)+'<polygon class="halo" points="140,80 260,80 200,290 140,290" fill="url(#gl)"/>';
+    }else if(id==='sol'){
+      g=R(0,0,640,230,'#8fd0ff')+R(0,230,640,170,'#6bbf6a')+'<g class="alvo"><polygon points="80,230 200,120 320,230" fill="#7a8ea3"/><polygon points="250,230 400,100 560,230" fill="#5d7388"/>'+R(380,300,90,60,'#c9812c',3)+'<circle cx="150" cy="320" r="26" fill="#2f8f4a"/></g><circle cx="510" cy="70" r="46" fill="#ffe27a"/><rect class="halo" x="0" y="0" width="640" height="400" fill="#fff"/><g class="lente"><ellipse cx="320" cy="205" rx="250" ry="150" fill="#3a2f26" opacity="0"/></g>';
+    }else{
+      g=R(0,0,640,400,'#e9eef4')+'<g class="alvo">'+'<polygon points="30,150 130,70 230,150" fill="#8aa3bd"/><polygon points="150,150 280,60 420,150" fill="#7390ac"/>'+R(30,150,560,4,'#c5d2df')+R(220,200,200,76,'#12263d',8)+R(230,210,180,56,'#dbe9f7',4)+R(120,310,400,70,'#fffdf6',6)+[325,345,365].map(y=>R(140,y,320-(y-325),8,'#44586e',2)).join('')+'</g>'+'<text x="40" y="190" font-size="20" font-weight="700" fill="#16324f" font-family="Inter,system-ui,sans-serif">longe</text><text x="440" y="236" font-size="20" font-weight="700" fill="#16324f" font-family="Inter,system-ui,sans-serif">meio</text><text x="40" y="350" font-size="20" font-weight="700" fill="#16324f" font-family="Inter,system-ui,sans-serif">perto</text>';
+    }
+    return '<svg class="sgp-cena" viewBox="0 0 640 400" role="img" aria-label="Cena do dia a dia" preserveAspectRatio="xMidYMid slice">'+defs+g+'</svg>';
+  }
+
+  /* bloco no painel do Plano */
+  function bloco(){
+    const body=document.querySelector('#body'); if(!body) return;
+    let b=document.getElementById('sg-dor');
+    if(document.body.dataset.sgPasso!=='4'){ if(b) b.remove(); return; }
+    const h2=body.querySelector('h2'); if(!h2) return;
+    if(!b){
+      b=document.createElement('div'); b.id='sg-dor';
+      b.innerHTML='<h3 class="sec">Dor do cliente</h3><div class="sg-dor-chips">'+DORES.map(d=>'<button type="button" data-dor="'+d.id+'" aria-pressed="false">'+d.nome+'</button>').join('')+'</div><div class="sg-dor-res" aria-live="polite"></div>';
+      h2.after(b);
+    }
+    const d=get(window.SGdor.id);
+    b.querySelectorAll('[data-dor]').forEach(x=>x.setAttribute('aria-pressed',String(!!d&&x.dataset.dor===d.id)));
+    const res=b.querySelector('.sg-dor-res');
+    const nova=d?d.id:'';
+    if(res.dataset.d!==nova){ res.dataset.d=nova; res.innerHTML=d?'<p><b>'+d.frase+'</b></p><p>'+d.sol+'</p>':''; }
+  }
+  setInterval(bloco,400);
+  document.addEventListener('click',e=>{
+    const c=e.target.closest&&e.target.closest('#sg-dor [data-dor]');
+    if(c){ window.SGdor.id=(window.SGdor.id===c.dataset.dor)?null:c.dataset.dor; bloco(); }
+  });
+
+  /* apresentação em telas */
+  let ap=null, n=0, abre=null;
+  function planos(){
+    return [...document.querySelectorAll('#body .plans > *')].map(el=>{
+      const t=el.querySelector('.t span'), sub=el.querySelector('.sub'), pr=el.querySelector('.price');
+      return {el,nome:t?t.textContent:'',sub:sub?sub.textContent:'',preco:pr?pr.textContent.replace(/ /g,' '):'',ind:!!el.querySelector('.badge'),off:el.classList.contains('off')};
+    });
+  }
+  function telas(){
+    const d=get(window.SGdor.id), t=[];
+    t.push({k:'escolha',h:'<div class="sgp-txt"><h2>Qual é a sua maior dificuldade hoje?</h2><div class="sgp-opts">'+DORES.map(x=>'<button type="button" data-pick="'+x.id+'">'+x.nome+'</button>').join('')+'</div></div>',cena:null});
+    if(d){
+      t.push({k:'dor',h:'<div class="sgp-txt"><small>O que você sente</small><h2>'+d.frase+'</h2></div>',cena:d.id,estado:'antes'});
+      t.push({k:'sol',h:'<div class="sgp-txt"><small>O que muda</small><h2>'+d.sol+'</h2><ul>'+d.pts.map(p=>'<li>'+p+'</li>').join('')+'</ul></div>',cena:d.id,estado:'depois'});
+      t.push({k:'plano',h:'<div class="sgp-txt sgp-wide"><small>Escolha o seu plano</small><h2>Três caminhos para resolver</h2><div class="sgp-planos">'+planos().map((p,i)=>p.off?'<div class="sgp-pl off"><b>'+p.nome+'</b><span>'+p.sub+'</span><em>Indisponível</em></div>':'<button type="button" class="sgp-pl'+(p.ind?' ind':'')+'" data-plano="'+i+'">'+(p.ind?'<i>Indicado</i>':'')+'<b>'+p.nome+'</b><span>'+p.sub+'</span><em>'+p.preco+'</em></button>').join('')+'</div></div>',cena:null});
+      t.push({k:'depois',h:'<div class="sgp-txt"><small>Depois da entrega</small><h2>Em 48 horas, entramos em contato para saber como foi a adaptação.</h2></div>',cena:d.id,estado:'depois'});
+    }
+    return t;
+  }
+  function pinta(){
+    const ts=telas(); n=Math.max(0,Math.min(n,ts.length-1)); const s=ts[n];
+    ap.querySelector('.sgp-cont').innerHTML='<div class="sgp-slide'+(s.cena?'':' sem')+'">'+(s.cena?'<div class="sgp-img">'+cena(s.cena)+'</div>':'')+s.h+'</div>';
+    ap.querySelector('.sgp-pontos').innerHTML=ts.map((_,i)=>'<i'+(i===n?' class="on"':'')+'></i>').join('');
+    ap.querySelector('[data-pv]').disabled=n===0; ap.querySelector('[data-pn]').disabled=n>=ts.length-1;
+    const svg=ap.querySelector('.sgp-cena');
+    if(svg){ svg.classList.add('antes'); if(s.estado==='depois') requestAnimationFrame(()=>requestAnimationFrame(()=>{svg.classList.remove('antes');svg.classList.add('depois');})); }
+  }
+  function abrir(){
+    if(ap) return; n=window.SGdor.id?1:0;
+    ap=document.createElement('div'); ap.id='sg-apres'; ap.setAttribute('role','dialog'); ap.setAttribute('aria-modal','true'); ap.setAttribute('aria-label','Apresentação ao cliente');
+    ap.innerHTML='<button type="button" class="sgp-x" data-px aria-label="Fechar apresentação">'+ic(X)+'</button><div class="sgp-cont"></div><div class="sgp-nav"><button type="button" data-pv aria-label="Anterior">'+ic(CL)+'</button><div class="sgp-pontos"></div><button type="button" data-pn aria-label="Próxima">'+ic(CR)+'</button></div>';
+    document.body.appendChild(ap); pinta();
+    ap.addEventListener('click',e=>{
+      e.stopPropagation();
+      const q=s=>e.target.closest(s);
+      if(q('[data-px]')) return fechar();
+      if(q('[data-pv]')){ n--; return pinta(); }
+      if(q('[data-pn]')){ n++; return pinta(); }
+      const pk=q('[data-pick]'); if(pk){ window.SGdor.id=pk.dataset.pick; n=1; bloco(); return pinta(); }
+      const pl=q('[data-plano]'); if(pl){ const p=planos()[+pl.dataset.plano]; if(p&&p.el.click) p.el.click(); fechar(); return; }
+    });
+    let x0=null;
+    ap.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});
+    ap.addEventListener('touchend',e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0; x0=null; if(Math.abs(dx)>60){ n+=dx<0?1:-1; pinta(); } },{passive:true});
+  }
+  function fechar(){ if(ap){ ap.remove(); ap=null; } }
+  window.addEventListener('keydown',e=>{
+    if(!ap) return;
+    if(e.key==='Escape'){ e.stopImmediatePropagation(); fechar(); }
+    else if(e.key==='ArrowRight'){ n++; pinta(); } else if(e.key==='ArrowLeft'){ n--; pinta(); }
+  },true);
+  document.addEventListener('click',e=>{
+    const b=e.target.closest&&e.target.closest('.vx09-launch');
+    if(b&&/Apresentar ao cliente/.test(b.textContent)){ e.preventDefault(); e.stopImmediatePropagation(); abrir(); }
+  },true);
 })();
 </script>
 </body>
