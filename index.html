@@ -9561,7 +9561,7 @@ limpar();
     try{ d.defaultView.dispatchEvent(new Event('resize')); }catch(e){}
   }
   function abrirPop(g){ const d=idoc(); if(!d) return; const b=d.body, ja=b.classList.contains('sg-i-'+g); b.classList.remove('sg-i-idx','sg-i-acab','sg-i-comp'); if(!ja) b.classList.add('sg-i-'+g); const as=d.querySelector('aside'); if(as) as.scrollTop=0; }
-  let barra=null, vista='hero', docAtual=null;
+  let barra=null, vista='hero', docAtual=null, macroLocal=false;
   function montar(dlg){
     if(document.getElementById('sg-stbar')) return;
     barra=document.createElement('div'); barra.id='sg-stbar'; barra.setAttribute('role','toolbar'); barra.setAttribute('aria-label','Controles do Estúdio');
@@ -9573,8 +9573,17 @@ limpar();
     barra.addEventListener('click',ev=>{
       const b=ev.target.closest('button'); if(!b) return; ev.stopPropagation();
       const it=ITENS.find(x=>x.id===b.dataset.i), d=idoc();
-      if(it.pai){ const o=document.querySelector(it.pai); if(o) o.click(); return; }
+      if(it.pai){
+        const cmp=document.getElementById('dt21toggle');
+        if(cmp&&cmp.getAttribute('aria-pressed')==='true'){ const o=document.querySelector(it.pai); if(o) o.click(); return; }
+        if(!d) return;
+        const w=d.defaultView, api=w&&w.DT22;
+        if(!macroLocal){ if(api&&api.macro){ const ol=document.getElementById('dt21eye'); api.macro((ol&&ol.value)||'OD'); macroLocal=true; } }
+        else { macroLocal=false; const o=d.querySelector('.views [data-v="'+vista+'"]'); if(o) o.click(); else if(api&&api.reset) api.reset(); }
+        return;
+      }
       if(!d) return;
+      macroLocal=false;
       if(it.vista){ vista=it.vista; d.body.classList.remove('sg-i-idx','sg-i-acab','sg-i-comp'); const o=d.querySelector('.views [data-v="'+it.vista+'"]'); if(o) o.click(); return; }
       if(it.pop){ if(it.clique){ const o=d.querySelector(it.clique); const abre=!d.body.classList.contains('sg-i-'+it.pop); if(o&&abre) o.click(); } abrirPop(it.pop); return; }
       d.body.classList.remove('sg-i-idx','sg-i-acab','sg-i-comp');
@@ -9595,7 +9604,7 @@ limpar();
     const cmp=document.getElementById('dt21toggle'), emCmp=!!cmp&&cmp.getAttribute('aria-pressed')==='true';
     if(barra) barra.hidden=emCmp;
     dlg.classList.toggle('sg-cmp',emCmp);
-    if(d!==docAtual){ docAtual=d; vista='hero'; }
+    if(d!==docAtual){ docAtual=d; vista='hero'; macroLocal=false; }
     if(d){
       const st=d.getElementById('status');
       if(st){ const ico=/^WebGL/i.test(st.textContent.trim()); st.classList.toggle('sg-ico',ico); if(ico){ st.title='Arraste para girar'; st.setAttribute('aria-label','Arraste para girar'); } }
@@ -9607,7 +9616,7 @@ limpar();
       if(l&&bl) bl.setAttribute('aria-pressed',String(!/^Mostrar/i.test(l.textContent.trim())));
       ['idx','acab','comp'].forEach(g=>{ const b=barra.querySelector('[data-i="'+g+'"]'); if(b) b.setAttribute('aria-pressed',String(d.body.classList.contains('sg-i-'+g))); });
       VISTAS.forEach(([k])=>{ const b=barra.querySelector('[data-i="'+k+'"]'); if(b) b.setAttribute('aria-pressed',String(vista===k)); });
-      const mc=document.getElementById('dt22macro'), bm=barra.querySelector('[data-i="macro"]'); if(mc&&bm) bm.setAttribute('aria-pressed',mc.getAttribute('aria-pressed')||'false');
+      const mc=document.getElementById('dt22macro'), bm=barra.querySelector('[data-i="macro"]'); if(bm){ const cm=document.getElementById('dt21toggle'), emc=cm&&cm.getAttribute('aria-pressed')==='true'; bm.setAttribute('aria-pressed',String(emc?(mc&&mc.getAttribute('aria-pressed')==='true'):macroLocal)); }
     }
   }
   setInterval(tick,350);
