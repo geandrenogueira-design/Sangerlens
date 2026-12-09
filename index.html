@@ -1675,6 +1675,18 @@ body.sg-3d-sobre #stage #legend{z-index:10}
 #sim .simcap span.sgc .bar{grid-column:1/-1;display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}
 #sim .simcap span.sgc .bar u{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#ecc15a,#f6dc8f)}
 #sim .simcap span.sgc small{grid-column:1/-1;font-size:12px;font-weight:600;color:rgba(255,255,255,.78);text-align:left}
+
+/* painel do Foco: mesma largura e espessura da barra de baixo, uma linha só */
+body.sg-pop-foco #sim #simCtl,body.sg-pop-aj #sim #simCtl{width:var(--sg-w,min(94%,900px))!important;max-width:calc(100% - 20px)!important;box-sizing:border-box!important;border-radius:22px!important}
+body.sg-pop-foco #sim #simCtl{height:var(--sg-h,74px)!important;padding:6px 10px!important;align-items:center!important;overflow:hidden}
+body.sg-pop-foco #simCtl>.v12bar{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:6px;width:100%;margin:0}
+body.sg-pop-foco #simCtl .v12bar>label:has([data-v12range]){display:none!important}
+body.sg-pop-foco #simCtl .v12bar>label:has([data-v12side="left"]){order:-1;margin-right:auto}
+body.sg-pop-foco #simCtl .v12bar>label:has([data-v12side="right"]){order:9;margin-left:auto}
+body.sg-pop-foco #simCtl .v12bar>label{display:flex;align-items:center;gap:6px;font-size:12px;color:#9fb6cf;white-space:nowrap}
+body.sg-pop-foco #simCtl .v12bar>label select{max-width:152px;min-height:44px;font-size:13px;text-overflow:ellipsis}
+body.sg-pop-foco #simCtl .v12bar>button{min-height:50px;padding:0 12px;font-size:13px;white-space:nowrap}
+body.sg-pop-foco #sim #simCap,body.sg-pop-aj #sim #simCap{visibility:hidden}
 </style>
 </head>
 <body>
@@ -9383,6 +9395,10 @@ limpar();
   function sincronizar(){
     montar(); const sim=document.getElementById('sim'); if(!barra||!sim) return;
     if(sim.hidden){ document.body.classList.remove('sg-pop-foco','sg-pop-aj','sg-3d-sobre'); return; }
+    /* painel do Foco/Ajustes: mesma largura da barra de baixo; intensidade fixa em 100% */
+    const pc=document.getElementById('simCtl'), pb=document.getElementById('sg-simbar');
+    if(pc&&pb&&pb.offsetWidth){ pc.style.setProperty('--sg-w',pb.offsetWidth+'px'); pc.style.setProperty('--sg-h',pb.offsetHeight+'px'); }
+    const ri=document.querySelector('#simCtl [data-v12range]'); if(ri&&!ri.dataset.sg100){ ri.dataset.sg100='1'; ri.value='100'; ri.dispatchEvent(new Event('input',{bubbles:true})); ri.dispatchEvent(new Event('change',{bubbles:true})); }
     const tt=document.querySelector('#simTabs [data-sim="trat"]'), emTrat=!!(tt&&tt.getAttribute('aria-pressed')==='true');
     barra.querySelectorAll('[data-so="trat"]').forEach(x=>{ if(x.tagName==='I') x.hidden=!emTrat; });
     barra.querySelectorAll('button[data-src]').forEach(b=>{
